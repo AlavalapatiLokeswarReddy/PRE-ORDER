@@ -1,0 +1,258 @@
+package com.eatgo.config;
+
+import com.eatgo.entity.*;
+import com.eatgo.repository.*;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.math.BigDecimal;
+import java.util.Set;
+
+@Configuration
+public class DataInitializer {
+
+    @Bean
+    CommandLineRunner initDatabase(
+            RoleRepository roleRepository,
+            UserRepository userRepository,
+            RestaurantRepository restaurantRepository,
+            MenuCategoryRepository categoryRepository,
+            MenuItemRepository itemRepository,
+            PasswordEncoder passwordEncoder) {
+        return args -> {
+            // 1. Roles
+            Role customerRole = roleRepository.findByName("CUSTOMER").orElseGet(() -> {
+                Role r = new Role(); r.setName("CUSTOMER"); return roleRepository.save(r);
+            });
+            Role restaurantRole = roleRepository.findByName("RESTAURANT").orElseGet(() -> {
+                Role r = new Role(); r.setName("RESTAURANT"); return roleRepository.save(r);
+            });
+            Role chefRole = roleRepository.findByName("CHEF").orElseGet(() -> {
+                Role r = new Role(); r.setName("CHEF"); return roleRepository.save(r);
+            });
+            Role staffRole = roleRepository.findByName("STAFF").orElseGet(() -> {
+                Role r = new Role(); r.setName("STAFF"); return roleRepository.save(r);
+            });
+            roleRepository.findByName("ADMIN").orElseGet(() -> {
+                Role r = new Role(); r.setName("ADMIN"); return roleRepository.save(r);
+            });
+
+            // 2. Demo Users with Permanent Customer IDs
+            User lokesUser = userRepository.findByUsernameIgnoreCase("lokes").orElseGet(() -> {
+                User u = new User();
+                u.setUsername("Lokes");
+                u.setEmail("lokes@eatgo.com");
+                u.setPassword(passwordEncoder.encode("password123"));
+                u.setRoles(Set.of(customerRole));
+                return u;
+            });
+            lokesUser.setCustomerCode("CUST-1001");
+            userRepository.save(lokesUser);
+
+            User raviUser = userRepository.findByUsernameIgnoreCase("ravi").orElseGet(() -> {
+                User u = new User();
+                u.setUsername("Ravi");
+                u.setEmail("ravi@eatgo.com");
+                u.setPassword(passwordEncoder.encode("password123"));
+                u.setRoles(Set.of(customerRole));
+                return u;
+            });
+            raviUser.setCustomerCode("CUST-1002");
+            userRepository.save(raviUser);
+
+            User custUser = userRepository.findByUsernameIgnoreCase("customer").orElseGet(() -> {
+                User u = new User();
+                u.setUsername("customer");
+                u.setEmail("customer@eatgo.com");
+                u.setPassword(passwordEncoder.encode("password123"));
+                u.setRoles(Set.of(customerRole));
+                return u;
+            });
+            custUser.setCustomerCode("CUST-1003");
+            userRepository.save(custUser);
+
+            User chefUser = userRepository.findByUsernameIgnoreCase("chef").orElseGet(() -> {
+                User u = new User();
+                u.setUsername("chef");
+                u.setEmail("chef@eatgo.com");
+                u.setPassword(passwordEncoder.encode("password123"));
+                u.setRoles(Set.of(staffRole, restaurantRole, chefRole));
+                return u;
+            });
+            chefUser.setRoles(Set.of(staffRole, restaurantRole, chefRole));
+            chefUser.setCustomerCode("STAFF-2001");
+            userRepository.save(chefUser);
+
+            Role adminRole = roleRepository.findByName("ADMIN").orElseGet(() -> {
+                Role r = new Role(); r.setName("ADMIN"); return roleRepository.save(r);
+            });
+            User adminUser = userRepository.findByUsernameIgnoreCase("admin").orElseGet(() -> {
+                User u = new User();
+                u.setUsername("admin");
+                u.setEmail("admin@eatgo.com");
+                u.setPassword(passwordEncoder.encode("password123"));
+                u.setRoles(Set.of(adminRole));
+                return u;
+            });
+            adminUser.setRoles(Set.of(adminRole));
+            adminUser.setCustomerCode("ADMIN-0001");
+            userRepository.save(adminUser);
+
+            // 3. Reddy Gari Vindu Restaurant + Full Menu
+            if (restaurantRepository.count() == 0) {
+                Restaurant r = new Restaurant();
+                r.setName("Reddy Gari Vindu");
+                r.setDescription("Where tradition meets taste. Freshly prepared meals, ready when you arrive.");
+                r.setAddress("Near Maruthi Mega City, near Pulla Reddy Engineering College, Kalluru, Andhra Pradesh");
+                r.setContactPhone("");
+                r.setDefaultPreparationTimeMinutes(30);
+                r.setGracePeriodMinutes(15);
+                r = restaurantRepository.save(r);
+
+                // Veg Soups
+                MenuCategory vegSoups = cat(categoryRepository, r, "Veg Soups");
+                item(itemRepository, vegSoups, "Lemon Coriander Soup", new BigDecimal("99"), 10);
+                item(itemRepository, vegSoups, "Sweet Corn Soup", new BigDecimal("99"), 10);
+                item(itemRepository, vegSoups, "Hot & Sour Soup", new BigDecimal("99"), 10);
+                item(itemRepository, vegSoups, "Talumein Soup", new BigDecimal("99"), 10);
+                item(itemRepository, vegSoups, "Manchow Soup", new BigDecimal("99"), 10);
+
+                // Chicken Soups
+                MenuCategory chickenSoups = cat(categoryRepository, r, "Chicken Soups");
+                item(itemRepository, chickenSoups, "Chicken Sweet Corn Soup", new BigDecimal("119"), 12);
+                item(itemRepository, chickenSoups, "Chicken Hot & Sour Soup", new BigDecimal("119"), 12);
+                item(itemRepository, chickenSoups, "Chicken Talumein Soup", new BigDecimal("119"), 12);
+                item(itemRepository, chickenSoups, "Chicken Manchow Soup", new BigDecimal("119"), 12);
+
+                // Veg Starters
+                MenuCategory vegStarters = cat(categoryRepository, r, "Veg Starters");
+                item(itemRepository, vegStarters, "Gobi", new BigDecimal("149"), 15);
+                item(itemRepository, vegStarters, "Veg Manchurian Balls", new BigDecimal("149"), 15);
+                item(itemRepository, vegStarters, "Crispy Corn", new BigDecimal("149"), 12);
+                item(itemRepository, vegStarters, "Crispy Veg", new BigDecimal("149"), 12);
+                item(itemRepository, vegStarters, "Honey Chilli Potato", new BigDecimal("149"), 12);
+                item(itemRepository, vegStarters, "Baby Corn", new BigDecimal("169"), 15);
+                item(itemRepository, vegStarters, "Crispy Baby Corn", new BigDecimal("169"), 15);
+                item(itemRepository, vegStarters, "Mushroom", new BigDecimal("179"), 15);
+                item(itemRepository, vegStarters, "Paneer", new BigDecimal("189"), 15);
+
+                // Non-Veg Starters
+                MenuCategory nonVegStarters = cat(categoryRepository, r, "Non-Veg Starters");
+                item(itemRepository, nonVegStarters, "Dragon Chicken", new BigDecimal("229"), 20);
+                item(itemRepository, nonVegStarters, "Devil Chicken", new BigDecimal("229"), 20);
+                item(itemRepository, nonVegStarters, "Honey Chilli Chicken", new BigDecimal("229"), 20);
+                item(itemRepository, nonVegStarters, "Chicken Lollipop (5 pcs)", new BigDecimal("229"), 20);
+                item(itemRepository, nonVegStarters, "Chicken", new BigDecimal("239"), 20);
+                item(itemRepository, nonVegStarters, "Fish", new BigDecimal("249"), 20);
+                item(itemRepository, nonVegStarters, "Mutton (Chilli/Pepper)", new BigDecimal("299"), 25);
+                item(itemRepository, nonVegStarters, "Prawns", new BigDecimal("339"), 25);
+
+                // Rayalaseema Starters
+                MenuCategory rayStarters = cat(categoryRepository, r, "Rayalaseema Starters");
+                item(itemRepository, rayStarters, "Chicken (Karivepaku/Kothimeera/Gongura Roast/Pepper)", new BigDecimal("299"), 25);
+                item(itemRepository, rayStarters, "Fish Apollo", new BigDecimal("329"), 25);
+                item(itemRepository, rayStarters, "Mutton (Karivepaku/Kothimeera/Gongura Roast/Pepper)", new BigDecimal("369"), 25);
+                item(itemRepository, rayStarters, "Prawns Vepudu", new BigDecimal("399"), 25);
+
+                // Veg Curries
+                MenuCategory vegCurries = cat(categoryRepository, r, "Veg Curries");
+                item(itemRepository, vegCurries, "Dal Fry", new BigDecimal("129"), 15);
+                item(itemRepository, vegCurries, "Dal Tadka", new BigDecimal("139"), 15);
+                item(itemRepository, vegCurries, "Mix Veg", new BigDecimal("149"), 20);
+                item(itemRepository, vegCurries, "Kadai Veg", new BigDecimal("149"), 20);
+                item(itemRepository, vegCurries, "Baby Corn Curry", new BigDecimal("169"), 20);
+                item(itemRepository, vegCurries, "Mushroom Curry", new BigDecimal("189"), 20);
+                item(itemRepository, vegCurries, "Kadai Mushroom", new BigDecimal("189"), 20);
+                item(itemRepository, vegCurries, "Mushroom Do Pyaza", new BigDecimal("189"), 20);
+                item(itemRepository, vegCurries, "Paneer Butter Masala", new BigDecimal("199"), 20);
+                item(itemRepository, vegCurries, "Palak Paneer", new BigDecimal("199"), 20);
+                item(itemRepository, vegCurries, "Kadai Paneer", new BigDecimal("199"), 20);
+                item(itemRepository, vegCurries, "Kaju Paneer", new BigDecimal("199"), 20);
+                item(itemRepository, vegCurries, "Kaju Curry", new BigDecimal("199"), 20);
+
+                // Non-Veg Curries
+                MenuCategory nonVegCurries = cat(categoryRepository, r, "Non-Veg Curries");
+                item(itemRepository, nonVegCurries, "Egg Burji", new BigDecimal("129"), 15);
+                item(itemRepository, nonVegCurries, "Egg Curry", new BigDecimal("149"), 15);
+                item(itemRepository, nonVegCurries, "Egg Masala", new BigDecimal("149"), 15);
+                item(itemRepository, nonVegCurries, "Chicken Curry (Bone)", new BigDecimal("219"), 25);
+                item(itemRepository, nonVegCurries, "Chicken Masala (Bone)", new BigDecimal("219"), 25);
+                item(itemRepository, nonVegCurries, "Butter Chicken", new BigDecimal("239"), 25);
+                item(itemRepository, nonVegCurries, "Chicken Maharani", new BigDecimal("239"), 25);
+                item(itemRepository, nonVegCurries, "Chicken Kolhapuri", new BigDecimal("239"), 25);
+                item(itemRepository, nonVegCurries, "Kadai Chicken", new BigDecimal("249"), 25);
+                item(itemRepository, nonVegCurries, "Chicken Afghani", new BigDecimal("249"), 25);
+                item(itemRepository, nonVegCurries, "Chicken Rayalaseema", new BigDecimal("249"), 25);
+                item(itemRepository, nonVegCurries, "Mutton Curry", new BigDecimal("339"), 30);
+                item(itemRepository, nonVegCurries, "Mutton Masala", new BigDecimal("339"), 30);
+                item(itemRepository, nonVegCurries, "Mutton Roast", new BigDecimal("339"), 30);
+                item(itemRepository, nonVegCurries, "Prawns Curry", new BigDecimal("399"), 30);
+
+                // Pulao Specials
+                MenuCategory pulao = cat(categoryRepository, r, "Pulao Specials");
+                item(itemRepository, pulao, "Chicken Pulao", new BigDecimal("349"), 30);
+                item(itemRepository, pulao, "Mutton Pulao", new BigDecimal("399"), 35);
+
+                // Biryanis
+                MenuCategory biryanis = cat(categoryRepository, r, "Biryanis");
+                item(itemRepository, biryanis, "Chicken Dum Biryani (Regular)", new BigDecimal("229"), 30);
+                item(itemRepository, biryanis, "Chicken Dum Biryani (Family)", new BigDecimal("499"), 35);
+                item(itemRepository, biryanis, "Chicken Dum Biryani (Jumbo)", new BigDecimal("749"), 40);
+                item(itemRepository, biryanis, "Mutton Dum Biryani (Regular)", new BigDecimal("299"), 35);
+                item(itemRepository, biryanis, "Mutton Dum Biryani (Family)", new BigDecimal("599"), 40);
+                item(itemRepository, biryanis, "Mutton Dum Biryani (Jumbo)", new BigDecimal("899"), 45);
+                item(itemRepository, biryanis, "Prawns Biryani (Regular)", new BigDecimal("299"), 30);
+                item(itemRepository, biryanis, "Prawns Biryani (Family)", new BigDecimal("599"), 35);
+                item(itemRepository, biryanis, "Prawns Biryani (Jumbo)", new BigDecimal("909"), 40);
+                item(itemRepository, biryanis, "Fish Biryani (Regular)", new BigDecimal("249"), 30);
+                item(itemRepository, biryanis, "Fish Biryani (Family)", new BigDecimal("529"), 35);
+                item(itemRepository, biryanis, "Fish Biryani (Jumbo)", new BigDecimal("779"), 40);
+                item(itemRepository, biryanis, "Natu Kodi Biryani (Regular)", new BigDecimal("299"), 35);
+                item(itemRepository, biryanis, "Natu Kodi Biryani (Family)", new BigDecimal("599"), 40);
+                item(itemRepository, biryanis, "Natu Kodi Biryani (Jumbo)", new BigDecimal("899"), 45);
+                item(itemRepository, biryanis, "Egg Biryani", new BigDecimal("179"), 25);
+                item(itemRepository, biryanis, "Veg Biryani", new BigDecimal("179"), 25);
+                item(itemRepository, biryanis, "Chicken Fry Piece Biryani", new BigDecimal("249"), 30);
+                item(itemRepository, biryanis, "Paneer Biryani", new BigDecimal("249"), 30);
+                item(itemRepository, biryanis, "Mushroom Biryani", new BigDecimal("249"), 30);
+                item(itemRepository, biryanis, "Kaju Biryani", new BigDecimal("259"), 30);
+                item(itemRepository, biryanis, "Mutton Fry Piece Biryani", new BigDecimal("339"), 35);
+
+                // Rice Specials
+                MenuCategory rice = cat(categoryRepository, r, "Rice Specials");
+                item(itemRepository, rice, "Steam Rice", new BigDecimal("69"), 10);
+                item(itemRepository, rice, "Curd Rice", new BigDecimal("100"), 10);
+                item(itemRepository, rice, "Biryani Rice", new BigDecimal("100"), 10);
+                item(itemRepository, rice, "Sambar Rice", new BigDecimal("129"), 15);
+                item(itemRepository, rice, "Jeera Rice", new BigDecimal("129"), 15);
+
+                // Breads & Drinks
+                MenuCategory breadsAndDrinks = cat(categoryRepository, r, "Breads & Drinks");
+                item(itemRepository, breadsAndDrinks, "Pulka (2)", new BigDecimal("40"), 5);
+                item(itemRepository, breadsAndDrinks, "Jonna Roti (2)", new BigDecimal("60"), 5);
+                item(itemRepository, breadsAndDrinks, "Chapathi (2)", new BigDecimal("60"), 5);
+                item(itemRepository, breadsAndDrinks, "Parota (2)", new BigDecimal("60"), 5);
+                item(itemRepository, breadsAndDrinks, "Water Bottle", new BigDecimal("20"), 2);
+                item(itemRepository, breadsAndDrinks, "Soft Drinks", new BigDecimal("30"), 2);
+            }
+        };
+    }
+
+    private MenuCategory cat(MenuCategoryRepository repo, Restaurant r, String name) {
+        MenuCategory c = new MenuCategory();
+        c.setName(name);
+        c.setRestaurant(r);
+        return repo.save(c);
+    }
+
+    private void item(MenuItemRepository repo, MenuCategory cat, String name, BigDecimal price, Integer prepMin) {
+        MenuItem i = new MenuItem();
+        i.setName(name);
+        i.setPrice(price);
+        i.setPreparationTimeMinutes(prepMin);
+        i.setCategory(cat);
+        repo.save(i);
+    }
+}
