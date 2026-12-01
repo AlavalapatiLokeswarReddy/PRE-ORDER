@@ -21,6 +21,8 @@ backend/target/
 *.tar.gz
 *.sql
 *.dump
+*.db
+backend/data/
 
 # IDE & OS
 .vscode/
