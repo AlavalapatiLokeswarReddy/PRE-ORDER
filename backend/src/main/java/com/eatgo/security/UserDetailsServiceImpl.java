@@ -21,7 +21,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         String clean = username != null ? username.trim() : "";
         User user = userRepository.findByUsernameIgnoreCase(clean)
-                .or(() -> userRepository.findByEmailIgnoreCase(clean))
                 .orElseThrow(() -> new UsernameNotFoundException("User Not Found with username: " + username));
         return new UserDetailsImpl(user);
     }

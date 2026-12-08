@@ -45,15 +45,21 @@ export const StaffLoginPage: React.FC = () => {
     setLoading(true);
     try {
       const cleanUsername = username.trim();
-      const cleanPassword = password.trim();
+      const cleanPassword = password;
       await login(cleanUsername, cleanPassword, 'staff');
       navigate('/kitchen', { replace: true });
-    } catch (err: any) {
-      setError(
-        err?.response?.data?.message ||
-          err?.message ||
-          'Invalid staff credentials. Please check your username and password.'
-      );
+    } catch (err: unknown) {
+      const authError = err as { message?: string; response?: { status?: number; data?: { message?: string } } };
+      const status = authError.response?.status;
+      if (status === 502 || status === 503 || status === 504 || authError.message === 'Network Error') {
+        setError('The kitchen sign-in service is not responding yet. Keep both Eat & Go windows open and retry after the backend has finished starting.');
+      } else if (status === 403) {
+        setError(authError.response?.data?.message || 'The running app server refused the sign-in request. Close both Eat & Go windows, start the updated project with start-dev.ps1, and open the URL it launches.');
+      } else if (status === 401) {
+        setError('That staff username or password is incorrect.');
+      } else {
+        setError(authError.response?.data?.message || authError.message || 'Invalid staff username or password.');
+      }
     } finally {
       setLoading(false);
     }
@@ -113,7 +119,7 @@ export const StaffLoginPage: React.FC = () => {
               width: 56,
               height: 56,
               borderRadius: 3,
-              background: 'linear-gradient(135deg, #ff6f00 0%, #ff9800 100%)',
+              background: 'linear-gradient(135deg, #d85c25 0%, #e17832 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -206,10 +212,10 @@ export const StaffLoginPage: React.FC = () => {
                 fontWeight: 700,
                 fontSize: '1rem',
                 borderRadius: 2.5,
-                background: 'linear-gradient(135deg, #ff6f00 0%, #f57c00 100%)',
+                background: 'linear-gradient(135deg, #d85c25 0%, #bb4f1d 100%)',
                 boxShadow: '0 4px 14px rgba(255, 111, 0, 0.35)',
                 '&:hover': {
-                  background: 'linear-gradient(135deg, #e65100 0%, #ff6f00 100%)',
+                  background: 'linear-gradient(135deg, #9f3d15 0%, #d85c25 100%)',
                 },
               }}
             >

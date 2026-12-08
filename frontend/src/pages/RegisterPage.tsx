@@ -25,7 +25,6 @@ export const RegisterPage: React.FC = () => {
 
   const [selectedRole, setSelectedRole] = useState<RegisterRole>('student');
   const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -50,15 +49,10 @@ export const RegisterPage: React.FC = () => {
 
     setError(null);
     const cleanUsername = username.trim();
-    const cleanEmail = email.trim();
-    const cleanPassword = password.trim();
+    const cleanPassword = password;
 
     if (cleanUsername.length < 3 || cleanUsername.length > 20) {
       setError('Username must be between 3 and 20 characters.');
-      return;
-    }
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      setError('Please enter a valid email address.');
       return;
     }
     if (cleanPassword.length < 6 || cleanPassword.length > 40) {
@@ -68,10 +62,10 @@ export const RegisterPage: React.FC = () => {
 
     setLoading(true);
     try {
-      await register(cleanUsername, cleanEmail, cleanPassword);
+      await register(cleanUsername, cleanPassword);
       navigate('/', { replace: true });
     } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || 'Registration failed. Try another username/email.');
+      setError(err?.response?.data?.message || err?.message || 'Registration failed. Try another username.');
     } finally {
       setLoading(false);
     }
@@ -86,7 +80,7 @@ export const RegisterPage: React.FC = () => {
         justifyContent: 'center',
         py: 6,
         px: 2,
-        background: 'linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%)',
+        background: 'linear-gradient(180deg, #fffaf4 0%, #edf2f7 100%)',
       }}
     >
       <Container maxWidth="sm">
@@ -105,7 +99,7 @@ export const RegisterPage: React.FC = () => {
               width: 52,
               height: 52,
               borderRadius: 3,
-              bgcolor: selectedRole === 'staff' ? '#ff6f00' : 'secondary.main',
+              bgcolor: selectedRole === 'staff' ? '#d85c25' : 'secondary.main',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -115,7 +109,7 @@ export const RegisterPage: React.FC = () => {
           >
             {selectedRole === 'staff' ? <KitchenIcon /> : <PersonAddOutlinedIcon />}
           </Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#1e3c72', textAlign: 'center' }} gutterBottom>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: '#78350f', textAlign: 'center' }} gutterBottom>
             {selectedRole === 'staff' ? 'Restaurant / Kitchen Staff Access' : 'Create Student Account'}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3, textAlign: 'center' }}>
@@ -142,19 +136,19 @@ export const RegisterPage: React.FC = () => {
                   p: 1.75,
                   borderRadius: 2.5,
                   cursor: 'pointer',
-                  border: selectedRole === 'student' ? '2px solid #1e3c72' : '1px solid #cbd5e1',
+                  border: selectedRole === 'student' ? '2px solid #78350f' : '1px solid #cbd5e1',
                   bgcolor: selectedRole === 'student' ? 'rgba(30, 60, 114, 0.06)' : '#ffffff',
                   transition: 'all 0.15s ease',
                 }}
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <SchoolOutlinedIcon sx={{ color: selectedRole === 'student' ? '#1e3c72' : '#64748b' }} />
+                    <SchoolOutlinedIcon sx={{ color: selectedRole === 'student' ? '#78350f' : '#64748b' }} />
                     <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1e293b' }}>
                       Student / User
                     </Typography>
                   </Box>
-                  {selectedRole === 'student' && <CheckCircleIcon fontSize="small" sx={{ color: '#1e3c72' }} />}
+                  {selectedRole === 'student' && <CheckCircleIcon fontSize="small" sx={{ color: '#78350f' }} />}
                 </Box>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                   Register to pre-order meals
@@ -170,19 +164,19 @@ export const RegisterPage: React.FC = () => {
                   p: 1.75,
                   borderRadius: 2.5,
                   cursor: 'pointer',
-                  border: selectedRole === 'staff' ? '2px solid #ff6f00' : '1px solid #cbd5e1',
+                  border: selectedRole === 'staff' ? '2px solid #d85c25' : '1px solid #cbd5e1',
                   bgcolor: selectedRole === 'staff' ? 'rgba(255, 111, 0, 0.07)' : '#ffffff',
                   transition: 'all 0.15s ease',
                 }}
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <KitchenIcon sx={{ color: selectedRole === 'staff' ? '#ff6f00' : '#64748b' }} />
+                    <KitchenIcon sx={{ color: selectedRole === 'staff' ? '#d85c25' : '#64748b' }} />
                     <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1e293b' }}>
                       Restaurant / Kitchen Staff
                     </Typography>
                   </Box>
-                  {selectedRole === 'staff' && <CheckCircleIcon fontSize="small" sx={{ color: '#ff6f00' }} />}
+                  {selectedRole === 'staff' && <CheckCircleIcon fontSize="small" sx={{ color: '#d85c25' }} />}
                 </Box>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                   Authorized kitchen credentials
@@ -219,9 +213,9 @@ export const RegisterPage: React.FC = () => {
                   textTransform: 'none',
                   fontSize: '1rem',
                   borderRadius: 2.5,
-                  background: 'linear-gradient(135deg, #ff6f00 0%, #f57c00 100%)',
+                  background: 'linear-gradient(135deg, #d85c25 0%, #bb4f1d 100%)',
                   '&:hover': {
-                    background: 'linear-gradient(135deg, #e65100 0%, #ff6f00 100%)',
+                    background: 'linear-gradient(135deg, #9f3d15 0%, #d85c25 100%)',
                   },
                 }}
               >
@@ -259,18 +253,6 @@ export const RegisterPage: React.FC = () => {
                 margin="normal"
                 required
                 fullWidth
-                id="email"
-                label="Email Address"
-                name="email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <TextField
-                margin="normal"
-                required
-                fullWidth
                 name="password"
                 label="Password"
                 type="password"
@@ -292,7 +274,7 @@ export const RegisterPage: React.FC = () => {
               <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                 <Typography variant="body2">
                   Already have an account?{' '}
-                  <RouterLink to="/login" style={{ color: '#ff6f00', fontWeight: 600, textDecoration: 'none' }}>
+                  <RouterLink to="/login" style={{ color: '#d85c25', fontWeight: 600, textDecoration: 'none' }}>
                     Sign In
                   </RouterLink>
                 </Typography>

@@ -1,300 +1,100 @@
-import React from 'react';
-import { AppBar, Toolbar, Typography, Button, Box, Chip, Container, IconButton, Badge } from '@mui/material';
-import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
-import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu';
-import ListAltIcon from '@mui/icons-material/ListAlt';
-import KitchenIcon from '@mui/icons-material/Kitchen';
-import LogoutIcon from '@mui/icons-material/Logout';
-import LoginIcon from '@mui/icons-material/Login';
-import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
-import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import React, { useState } from 'react';
+import {
+  AppBar, Badge, Box, Button, Chip, Container, Divider, IconButton,
+  Menu, MenuItem, Toolbar, Typography,
+} from '@mui/material';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import RestaurantMenuRoundedIcon from '@mui/icons-material/RestaurantMenuRounded';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
-import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
+import ListAltRoundedIcon from '@mui/icons-material/ListAltRounded';
+import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
+import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
+import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
 export const Navbar: React.FC = () => {
   const {
-    studentUser,
-    isStudentAuthenticated,
-    staffUser,
-    isStaffAuthenticated,
-    logoutStudent,
-    logoutStaff,
+    studentUser, isStudentAuthenticated, staffUser, isStaffAuthenticated,
+    logoutStudent, logoutStaff,
   } = useAuth();
-  const { totalItems, setIsDrawerOpen } = useCart();
+  const { totalItems } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
-
-  const isStaffRoute =
-    location.pathname.startsWith('/kitchen') ||
-    location.pathname.startsWith('/staff') ||
-    location.pathname.startsWith('/admin');
-
-  const handleStudentLogout = () => {
-    logoutStudent();
-    navigate('/student/auth');
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const closeMenu = () => setMenuAnchor(null);
+  const isStaffRoute = ['/kitchen', '/staff', '/admin'].some((route) => location.pathname.startsWith(route));
+  const isAdmin = staffUser?.roles?.some((role) => role === 'ROLE_ADMIN' || role === 'ADMIN') ?? false;
+  const logout = (staff: boolean) => {
+    closeMenu();
+    if (staff) { logoutStaff(); navigate('/staff/login'); }
+    else { logoutStudent(); navigate('/student/auth'); }
   };
 
-  const handleStaffLogout = () => {
-    logoutStaff();
-    navigate('/staff/login');
+  const navLinkSx = {
+    color: '#554a43', textTransform: 'none', fontWeight: 700, px: 1.5,
+    borderRadius: 2.5, minHeight: 42,
+    '&:hover': { color: '#78350f', bgcolor: '#f8eee4' },
   };
-
-  const isAdmin = staffUser?.roles?.some((r) => r === 'ROLE_ADMIN' || r === 'ADMIN') ?? false;
 
   return (
-    <AppBar position="sticky" sx={{ background: 'linear-gradient(90deg, #1e3c72 0%, #2a5298 100%)' }}>
-      <Container maxWidth="lg">
-        <Toolbar disableGutters>
-          <RestaurantMenuIcon sx={{ display: 'flex', mr: 1, fontSize: 30 }} />
-          <Typography
-            variant="h6"
-            noWrap
-            component={RouterLink}
-            to={isStaffRoute ? '/kitchen' : '/'}
-            sx={{
-              mr: 3,
-              fontWeight: 800,
-              letterSpacing: '.1rem',
-              color: 'inherit',
-              textDecoration: 'none',
-            }}
-          >
-            Eat &amp; Go
-          </Typography>
-
-          <Box sx={{ flexGrow: 1, display: 'flex', gap: 1, alignItems: 'center' }}>
-            {/* Customer Navigation */}
-            {!isStaffRoute && (
-              <>
-                <Button
-                  component={RouterLink}
-                  to="/"
-                  sx={{ my: 2, color: 'white', display: 'block', textTransform: 'none', fontWeight: 600 }}
-                >
-                  Restaurants
-                </Button>
-
-                {isStudentAuthenticated && (
-                  <Button
-                    component={RouterLink}
-                    to="/orders"
-                    startIcon={<ListAltIcon />}
-                    sx={{ my: 2, color: 'white', display: 'flex', textTransform: 'none', fontWeight: 600 }}
-                  >
-                    My Orders
-                  </Button>
-                )}
-
-                {/* Seamless Switch to Kitchen if Staff session is already active */}
-                {isStaffAuthenticated && (
-                  <Button
-                    component={RouterLink}
-                    to="/kitchen"
-                    startIcon={<SwapHorizIcon />}
-                    size="small"
-                    sx={{
-                      my: 2,
-                      ml: 1,
-                      color: '#ffcc80',
-                      textTransform: 'none',
-                      fontWeight: 700,
-                      bgcolor: 'rgba(255, 204, 128, 0.15)',
-                      border: '1px solid rgba(255, 204, 128, 0.3)',
-                      borderRadius: 2,
-                      px: 1.5,
-                      '&:hover': { bgcolor: 'rgba(255, 204, 128, 0.25)' },
-                    }}
-                  >
-                    Kitchen Portal
-                  </Button>
-                )}
-              </>
-            )}
-
-            {/* Staff / Kitchen Navigation */}
-            {isStaffRoute && (
-              <>
-                <Button
-                  component={RouterLink}
-                  to="/kitchen"
-                  startIcon={<KitchenIcon />}
-                  sx={{
-                    my: 2,
-                    color: '#ffcc80',
-                    display: 'flex',
-                    textTransform: 'none',
-                    fontWeight: 700,
-                    bgcolor: 'rgba(255, 204, 128, 0.12)',
-                    px: 1.5,
-                    borderRadius: 2,
-                  }}
-                >
-                  Kitchen Orders
-                </Button>
-
-                {/* Seamless Switch back to Student if Student session is already active */}
-                {isStudentAuthenticated && (
-                  <Button
-                    component={RouterLink}
-                    to="/orders"
-                    startIcon={<SwapHorizIcon />}
-                    size="small"
-                    sx={{
-                      my: 2,
-                      ml: 1,
-                      color: '#93c5fd',
-                      textTransform: 'none',
-                      fontWeight: 700,
-                      bgcolor: 'rgba(147, 197, 253, 0.15)',
-                      border: '1px solid rgba(147, 197, 253, 0.3)',
-                      borderRadius: 2,
-                      px: 1.5,
-                      '&:hover': { bgcolor: 'rgba(147, 197, 253, 0.25)' },
-                    }}
-                  >
-                    Student View ({studentUser?.username})
-                  </Button>
-                )}
-              </>
-            )}
+    <AppBar position="sticky" elevation={0} sx={{ bgcolor: 'rgba(255,252,248,.94)', color: '#28221e', borderBottom: '1px solid #eee4d8', backdropFilter: 'blur(16px)' }}>
+      <Container maxWidth="xl">
+        <Toolbar disableGutters sx={{ minHeight: { xs: 66, md: 76 }, gap: { xs: 1, md: 2 } }}>
+          <Box component={RouterLink} to={isStaffRoute ? '/kitchen' : '/'} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.2, mr: { xs: 'auto', md: 3 }, color: 'inherit', textDecoration: 'none' }}>
+            <Box sx={{ width: 42, height: 42, display: 'grid', placeItems: 'center', borderRadius: '15px', color: '#fff7ee', background: 'linear-gradient(145deg,#97421c,#642b0d)', boxShadow: '0 6px 14px rgba(120,53,15,.18)' }}>
+              <RestaurantMenuRoundedIcon />
+            </Box>
+            <Box>
+              <Typography sx={{ fontFamily: 'Manrope,sans-serif', fontSize: '1.1rem', fontWeight: 900, letterSpacing: '-.045em', lineHeight: 1.15 }}>Eat &amp; Go</Typography>
+              <Typography sx={{ fontSize: '.65rem', color: '#887b70', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>Fresh, on your time</Typography>
+            </Box>
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            {/* Customer Right Items */}
-            {!isStaffRoute && (
-              <>
-                {/* Cart Icon (for student sessions or active cart items) */}
-                {(isStudentAuthenticated || totalItems > 0) && (
-                  <IconButton
-                    color="inherit"
-                    onClick={() => setIsDrawerOpen(true)}
-                    aria-label="cart tray"
-                    sx={{
-                      bgcolor: 'rgba(255, 255, 255, 0.12)',
-                      '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.22)' },
-                      p: 1,
-                      mr: 0.5,
-                    }}
-                  >
-                    <Badge badgeContent={totalItems} color="secondary">
-                      <ShoppingBagOutlinedIcon />
-                    </Badge>
-                  </IconButton>
-                )}
-
-                {/* Student Profile & Logout */}
-                {isStudentAuthenticated && studentUser ? (
-                  <>
-                    <Chip
-                      icon={<PersonOutlinedIcon sx={{ color: 'white !important' }} />}
-                      label={
-                        studentUser.customerCode
-                          ? `${studentUser.username} (${studentUser.customerCode})`
-                          : studentUser.username
-                      }
-                      color="primary"
-                      variant="outlined"
-                      sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.4)', fontWeight: 600 }}
-                    />
-                    <Button
-                      color="inherit"
-                      onClick={handleStudentLogout}
-                      startIcon={<LogoutIcon />}
-                      sx={{ textTransform: 'none', fontWeight: 600 }}
-                    >
-                      Logout
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      component={RouterLink}
-                      to="/choose-role"
-                      color="inherit"
-                      startIcon={<LoginIcon />}
-                      sx={{ textTransform: 'none', fontWeight: 600 }}
-                    >
-                      Sign In
-                    </Button>
-                    <Button
-                      component={RouterLink}
-                      to="/student/auth?mode=signup"
-                      variant="contained"
-                      sx={{
-                        bgcolor: '#ff9800',
-                        '&:hover': { bgcolor: '#f57c00' },
-                        textTransform: 'none',
-                        fontWeight: 700,
-                        borderRadius: 2,
-                      }}
-                    >
-                      Sign Up
-                    </Button>
-                  </>
-                )}
-              </>
-            )}
-
-            {/* Staff Right Items */}
-            {isStaffRoute && (
-              <>
-                {isStaffAuthenticated && staffUser ? (
-                  <>
-                    {isAdmin ? (
-                      <Chip
-                        icon={<AdminPanelSettingsIcon sx={{ color: '#fca5a5 !important' }} />}
-                        label={`Admin: ${staffUser.username}`}
-                        color="error"
-                        variant="outlined"
-                        sx={{
-                          color: '#fca5a5',
-                          borderColor: 'rgba(252, 165, 165, 0.5)',
-                          fontWeight: 700,
-                          bgcolor: 'rgba(252, 165, 165, 0.1)',
-                        }}
-                      />
-                    ) : (
-                      <Chip
-                        icon={<KitchenIcon sx={{ color: '#ffcc80 !important' }} />}
-                        label={`Staff Profile: ${staffUser.username} (${staffUser.customerCode || 'STAFF'})`}
-                        color="secondary"
-                        variant="outlined"
-                        sx={{
-                          color: '#ffcc80',
-                          borderColor: 'rgba(255, 204, 128, 0.5)',
-                          fontWeight: 700,
-                          bgcolor: 'rgba(255, 204, 128, 0.1)',
-                        }}
-                      />
-                    )}
-                    <Button
-                      color="inherit"
-                      onClick={handleStaffLogout}
-                      startIcon={<LogoutIcon />}
-                      sx={{ textTransform: 'none', fontWeight: 600 }}
-                    >
-                      Logout
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    component={RouterLink}
-                    to="/staff/login"
-                    color="inherit"
-                    startIcon={<LoginIcon />}
-                    sx={{ textTransform: 'none', fontWeight: 600 }}
-                  >
-                    Staff Sign In
-                  </Button>
-                )}
-              </>
-            )}
+          <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' }, gap: .5, alignItems: 'center' }}>
+            {!isStaffRoute && <>
+              <Button component={RouterLink} to="/" sx={{ ...navLinkSx, ...(location.pathname === '/' ? { color: '#78350f', bgcolor: '#f8eee4' } : {}) }}>Restaurants</Button>
+              {isStudentAuthenticated && <Button component={RouterLink} to="/orders" startIcon={<ListAltRoundedIcon />} sx={navLinkSx}>My orders</Button>}
+            </>}
           </Box>
+
+          <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1 }}>
+            {!isStaffRoute && <>
+              {(isStudentAuthenticated || totalItems > 0) && <IconButton aria-label={`Open cart, ${totalItems} items`} onClick={() => navigate('/cart')} sx={{ width: 42, height: 42, color: '#78350f', bgcolor: '#f8eee4', '&:hover': { bgcolor: '#f1dfcd' } }}><Badge badgeContent={totalItems} color="secondary"><ShoppingBagOutlinedIcon /></Badge></IconButton>}
+              {isStudentAuthenticated && studentUser ? <>
+                <Chip size="small" icon={<PersonOutlineRoundedIcon />} label={studentUser.username} sx={{ bgcolor: '#f7efe7', color: '#5a3927', fontWeight: 700, '& .MuiChip-icon': { color: '#97502a' } }} />
+                <Button onClick={() => logout(false)} startIcon={<LogoutRoundedIcon />} sx={navLinkSx}>Sign out</Button>
+              </> : <>
+                <Button component={RouterLink} to="/choose-role" startIcon={<LoginRoundedIcon />} sx={navLinkSx}>Sign in</Button>
+                <Button component={RouterLink} to="/student/auth?mode=signup" variant="contained" sx={{ ml: .5, px: 2.2, minHeight: 44, borderRadius: 2.5, bgcolor: '#8a3f19', boxShadow: '0 7px 16px rgba(120,53,15,.15)', '&:hover': { bgcolor: '#642b0d' } }}>Create account</Button>
+              </>}
+            </>}
+            {isStaffRoute && <>
+              {isStaffAuthenticated && staffUser ? <>
+                <Chip size="small" label={`${isAdmin ? 'Admin' : 'Kitchen'} · ${staffUser.username}`} sx={{ bgcolor: '#f7efe7', color: '#5a3927', fontWeight: 700 }} />
+                <Button onClick={() => logout(true)} startIcon={<LogoutRoundedIcon />} sx={navLinkSx}>Sign out</Button>
+              </> : <Button component={RouterLink} to="/staff/login" startIcon={<LoginRoundedIcon />} sx={navLinkSx}>Staff sign in</Button>}
+            </>}
+          </Box>
+
+          <IconButton aria-label="Open navigation menu" aria-controls={menuAnchor ? 'eat-go-mobile-menu' : undefined} aria-expanded={Boolean(menuAnchor)} onClick={(event) => setMenuAnchor(event.currentTarget)} sx={{ display: { xs: 'inline-flex', md: 'none' }, color: '#78350f', bgcolor: '#f8eee4', borderRadius: 2.5, '&:hover': { bgcolor: '#f1dfcd' } }}><MenuRoundedIcon /></IconButton>
+          <Menu id="eat-go-mobile-menu" anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenu} slotProps={{ paper: { sx: { mt: 1.3, minWidth: 230, p: .7, border: '1px solid #eee4d8', borderRadius: 3, boxShadow: '0 18px 48px rgba(55,38,25,.16)' } } }}>
+            {!isStaffRoute ? <>
+              <MenuItem component={RouterLink} to="/" onClick={closeMenu}>Restaurants</MenuItem>
+              {isStudentAuthenticated && <MenuItem component={RouterLink} to="/orders" onClick={closeMenu}>My orders</MenuItem>}
+              {(isStudentAuthenticated || totalItems > 0) && <MenuItem onClick={() => { closeMenu(); navigate('/cart'); }}>Cart · {totalItems} items</MenuItem>}
+              <Divider sx={{ my: .5 }} />
+              {isStudentAuthenticated ? <MenuItem onClick={() => logout(false)}>Sign out</MenuItem> : <>
+                <MenuItem component={RouterLink} to="/choose-role" onClick={closeMenu}>Sign in</MenuItem>
+                <MenuItem component={RouterLink} to="/student/auth?mode=signup" onClick={closeMenu}>Create account</MenuItem>
+              </>}
+            </> : <>
+              {isStaffAuthenticated ? <MenuItem onClick={() => logout(true)}>Sign out</MenuItem> : <MenuItem component={RouterLink} to="/staff/login" onClick={closeMenu}>Staff sign in</MenuItem>}
+            </>}
+          </Menu>
         </Toolbar>
       </Container>
     </AppBar>
   );
 };
-

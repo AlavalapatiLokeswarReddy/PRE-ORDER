@@ -5,6 +5,7 @@ import com.eatgo.dto.OrderItemDTO;
 import com.eatgo.entity.Order;
 import com.eatgo.entity.OrderItem;
 import com.eatgo.entity.OrderStatus;
+import com.eatgo.entity.User;
 import com.eatgo.mapper.OrderMapper;
 import com.eatgo.repository.MenuItemRepository;
 import com.eatgo.repository.OrderItemRepository;
@@ -56,6 +57,21 @@ public class OrderService {
 
     @Autowired
     private PreparationTimeEstimationService preparationTimeEstimationService;
+
+    private void ensureCustomerOwns(User customer) {
+        org.springframework.security.core.Authentication authentication =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication.getAuthorities().stream().anyMatch(authority ->
+                        "ROLE_ADMIN".equals(authority.getAuthority()) || "ADMIN".equals(authority.getAuthority()))) {
+            return;
+        }
+        boolean customerAccount = authentication.getAuthorities().stream().anyMatch(authority ->
+                "ROLE_CUSTOMER".equals(authority.getAuthority()) || "CUSTOMER".equals(authority.getAuthority()));
+        if (customerAccount && !authentication.getName().equalsIgnoreCase(customer.getUsername())) {
+            throw new org.springframework.security.access.AccessDeniedException("You can only access your own orders");
+        }
+    }
 
     private void recordStatusChange(Order order, OrderStatus fromStatus, OrderStatus toStatus, String notes) {
         com.eatgo.entity.OrderStatusHistory history = new com.eatgo.entity.OrderStatusHistory();
@@ -115,6 +131,7 @@ public class OrderService {
         Order order = orderMapper.toEntity(orderDTO);
         com.eatgo.entity.User customer = userRepository.findById(UUID.fromString(orderDTO.getCustomerId()))
                 .orElseThrow(() -> new IllegalArgumentException("Customer not found: " + orderDTO.getCustomerId()));
+        ensureCustomerOwns(customer);
         order.setCustomer(customer);
         com.eatgo.entity.Restaurant restaurant = restaurantRepository.findById(UUID.fromString(orderDTO.getRestaurantId()))
                 .orElseThrow(() -> new IllegalArgumentException("Restaurant not found: " + orderDTO.getRestaurantId()));
@@ -195,6 +212,7 @@ public class OrderService {
     public OrderDTO confirmPayment(UUID orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found"));
+        ensureCustomerOwns(order.getCustomer());
         if (order.getStatus() != OrderStatus.AWAITING_COMMITMENT && order.getStatus() != OrderStatus.ACCEPTED) {
             throw new IllegalStateException("Order cannot be paid in status: " + order.getStatus());
         }
@@ -285,6 +303,7 @@ public class OrderService {
 
     public OrderDTO customerArrived(UUID orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new IllegalArgumentException("Order not found"));
+        ensureCustomerOwns(order.getCustomer());
         if (order.getStatus() != OrderStatus.READY) {
             throw new IllegalStateException("Order not ready yet");
         }
@@ -312,10 +331,21 @@ public class OrderService {
     public OrderDTO getOrder(UUID orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found with id: " + orderId));
+        ensureCustomerOwns(order.getCustomer());
         return mapToEnrichedDto(order);
     }
 
     public List<OrderDTO> getOrdersByCustomer(UUID customerId) {
+        userRepository.findById(customerId).ifPresent(this::ensureCustomerOwns);
+        org.springframework.security.core.Authentication authentication =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()
+                && authentication.getAuthorities().stream().anyMatch(authority ->
+                        "ROLE_CUSTOMER".equals(authority.getAuthority()) || "CUSTOMER".equals(authority.getAuthority()))
+                && userRepository.findByUsernameIgnoreCase(authentication.getName())
+                        .filter(user -> user.getId().equals(customerId)).isEmpty()) {
+            throw new org.springframework.security.access.AccessDeniedException("You can only access your own orders");
+        }
         return orderRepository.findByCustomerId(customerId).stream()
                 .map(this::mapToEnrichedDto)
                 .collect(Collectors.toList());
@@ -348,6 +378,7 @@ public class OrderService {
     public OrderDTO cancelOrder(UUID orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found"));
+        ensureCustomerOwns(order.getCustomer());
         if (order.getStatus() == OrderStatus.COMPLETED || order.getStatus() == OrderStatus.NO_SHOW || order.getStatus() == OrderStatus.REJECTED) {
             throw new IllegalStateException("Cannot cancel order in status " + order.getStatus());
         }

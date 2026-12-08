@@ -32,24 +32,56 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+const readCartFromStorage = (): CartItem[] => {
+  try {
+    const saved = localStorage.getItem('eatgo_cart');
+    if (!saved) return [];
+    const parsed: unknown = JSON.parse(saved);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((entry): entry is CartItem =>
+      Boolean(
+        entry &&
+        typeof entry === 'object' &&
+        'item' in entry &&
+        'quantity' in entry &&
+        typeof entry.quantity === 'number' &&
+        Number.isInteger(entry.quantity) &&
+        entry.quantity > 0 &&
+        entry.item &&
+        typeof entry.item === 'object' &&
+        'id' in entry.item &&
+        typeof entry.item.id === 'string' &&
+        'price' in entry.item &&
+        Number.isFinite(Number(entry.item.price)) &&
+        Number(entry.item.price) >= 0
+      )
+    );
+  } catch {
+    return [];
+  }
+};
+
+const getInitialArrivalTime = () => {
+  const arrival = new Date();
+  arrival.setHours(arrival.getHours() + 1);
+  arrival.setMinutes(Math.ceil(arrival.getMinutes() / 5) * 5, 0, 0);
+  const localTime = new Date(arrival.getTime() - arrival.getTimezoneOffset() * 60_000);
+  return localTime.toISOString().slice(0, 16);
+};
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { studentUser } = useAuth();
 
   const [cart, setCart] = useState<CartItem[]>(() => {
-    const saved = localStorage.getItem('eatgo_cart');
-    return saved ? JSON.parse(saved) : [];
+    return readCartFromStorage();
   });
 
   const [groupSize, setGroupSize] = useState<number>(() => {
-    const saved = localStorage.getItem('eatgo_groupsize');
-    return saved ? parseInt(saved, 10) : 2;
+    const saved = Number(localStorage.getItem('eatgo_groupsize'));
+    return Number.isInteger(saved) && saved > 0 ? saved : 2;
   });
 
-  const [arrivalTime, setArrivalTime] = useState<string>(() => {
-    const d = new Date();
-    d.setMinutes(d.getMinutes() + 60);
-    return d.toISOString().slice(0, 16);
-  });
+  const [arrivalTime, setArrivalTime] = useState<string>(getInitialArrivalTime);
 
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [restaurantId, setRestaurantId] = useState<string>(() => {
@@ -136,7 +168,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (cart.length === 0) {
       throw new Error('Your cart is empty.');
     }
-    if (!user) {
+    if (!studentUser) {
       throw new Error('Please log in to place your pre-order.');
     }
 
@@ -150,7 +182,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const payload = {
-      customerId: user.id || '00000000-0000-0000-0000-000000000000',
+      customerId: studentUser.id || '00000000-0000-0000-0000-000000000000',
       restaurantId: activeRestId,
       groupSize,
       expectedArrivalTime: new Date(arrivalTime).toISOString(),

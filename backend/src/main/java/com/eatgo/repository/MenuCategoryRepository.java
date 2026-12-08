@@ -9,4 +9,5 @@ import java.util.UUID;
 public interface MenuCategoryRepository extends JpaRepository<MenuCategory, UUID> {
     List<MenuCategory> findByRestaurantId(UUID restaurantId);
     Optional<MenuCategory> findByIdAndRestaurantId(UUID id, UUID restaurantId);
+    Optional<MenuCategory> findByRestaurantIdAndNameIgnoreCase(UUID restaurantId, String name);
 }

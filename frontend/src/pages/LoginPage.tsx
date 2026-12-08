@@ -92,7 +92,7 @@ export const LoginPage: React.FC = () => {
         justifyContent: 'center',
         py: 6,
         px: 2,
-        background: 'linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%)',
+        background: 'linear-gradient(180deg, #fffaf4 0%, #edf2f7 100%)',
       }}
     >
       <Container maxWidth="sm">
@@ -116,8 +116,8 @@ export const LoginPage: React.FC = () => {
               borderRadius: 3,
               background:
                 selectedRole === 'staff'
-                  ? 'linear-gradient(135deg, #ff6f00 0%, #ff9800 100%)'
-                  : 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+                  ? 'linear-gradient(135deg, #d85c25 0%, #e17832 100%)'
+                  : 'linear-gradient(135deg, #78350f 0%, #9a491e 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -138,7 +138,7 @@ export const LoginPage: React.FC = () => {
 
           <Typography
             variant="h5"
-            sx={{ fontWeight: 800, color: '#1e3c72', textAlign: 'center', letterSpacing: '-0.5px' }}
+            sx={{ fontWeight: 800, color: '#78350f', textAlign: 'center', letterSpacing: '-0.5px' }}
           >
             {selectedRole === 'staff' ? 'Restaurant / Kitchen Staff Sign In' : 'Student / User Sign In'}
           </Typography>
@@ -166,7 +166,7 @@ export const LoginPage: React.FC = () => {
                   p: 1.75,
                   borderRadius: 2.5,
                   cursor: 'pointer',
-                  border: selectedRole === 'student' ? '2px solid #1e3c72' : '1px solid #cbd5e1',
+                  border: selectedRole === 'student' ? '2px solid #78350f' : '1px solid #cbd5e1',
                   bgcolor: selectedRole === 'student' ? 'rgba(30, 60, 114, 0.06)' : '#ffffff',
                   transition: 'all 0.15s ease',
                   position: 'relative',
@@ -174,12 +174,12 @@ export const LoginPage: React.FC = () => {
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <SchoolOutlinedIcon sx={{ color: selectedRole === 'student' ? '#1e3c72' : '#64748b' }} />
+                    <SchoolOutlinedIcon sx={{ color: selectedRole === 'student' ? '#78350f' : '#64748b' }} />
                     <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1e293b' }}>
                       Student / User
                     </Typography>
                   </Box>
-                  {selectedRole === 'student' && <CheckCircleIcon fontSize="small" sx={{ color: '#1e3c72' }} />}
+                  {selectedRole === 'student' && <CheckCircleIcon fontSize="small" sx={{ color: '#78350f' }} />}
                 </Box>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                   Browse menu, cart &amp; track orders
@@ -195,7 +195,7 @@ export const LoginPage: React.FC = () => {
                   p: 1.75,
                   borderRadius: 2.5,
                   cursor: 'pointer',
-                  border: selectedRole === 'staff' ? '2px solid #ff6f00' : '1px solid #cbd5e1',
+                  border: selectedRole === 'staff' ? '2px solid #d85c25' : '1px solid #cbd5e1',
                   bgcolor: selectedRole === 'staff' ? 'rgba(255, 111, 0, 0.07)' : '#ffffff',
                   transition: 'all 0.15s ease',
                   position: 'relative',
@@ -203,12 +203,12 @@ export const LoginPage: React.FC = () => {
               >
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <KitchenIcon sx={{ color: selectedRole === 'staff' ? '#ff6f00' : '#64748b' }} />
+                    <KitchenIcon sx={{ color: selectedRole === 'staff' ? '#d85c25' : '#64748b' }} />
                     <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1e293b' }}>
                       Restaurant / Kitchen Staff
                     </Typography>
                   </Box>
-                  {selectedRole === 'staff' && <CheckCircleIcon fontSize="small" sx={{ color: '#ff6f00' }} />}
+                  {selectedRole === 'staff' && <CheckCircleIcon fontSize="small" sx={{ color: '#d85c25' }} />}
                 </Box>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                   Kitchen queue &amp; order management
@@ -293,8 +293,8 @@ export const LoginPage: React.FC = () => {
                 borderRadius: 2.5,
                 background:
                   selectedRole === 'staff'
-                    ? 'linear-gradient(135deg, #ff6f00 0%, #f57c00 100%)'
-                    : 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+                    ? 'linear-gradient(135deg, #d85c25 0%, #bb4f1d 100%)'
+                    : 'linear-gradient(135deg, #78350f 0%, #9a491e 100%)',
                 boxShadow:
                   selectedRole === 'staff'
                     ? '0 4px 12px rgba(255, 111, 0, 0.3)'
@@ -302,8 +302,8 @@ export const LoginPage: React.FC = () => {
                 '&:hover': {
                   background:
                     selectedRole === 'staff'
-                      ? 'linear-gradient(135deg, #e65100 0%, #ff6f00 100%)'
-                      : 'linear-gradient(135deg, #14274e 0%, #1e3c72 100%)',
+                      ? 'linear-gradient(135deg, #9f3d15 0%, #d85c25 100%)'
+                      : 'linear-gradient(135deg, #54240a 0%, #78350f 100%)',
                 },
               }}
             >
@@ -321,7 +321,7 @@ export const LoginPage: React.FC = () => {
                 New to Eat &amp; Go?{' '}
                 <RouterLink
                   to="/register"
-                  style={{ color: '#1e3c72', fontWeight: 700, textDecoration: 'none' }}
+                  style={{ color: '#78350f', fontWeight: 700, textDecoration: 'none' }}
                 >
                   Create an account
                 </RouterLink>

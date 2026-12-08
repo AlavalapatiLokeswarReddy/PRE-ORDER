@@ -10,14 +10,15 @@ import com.eatgo.repository.UserRepository;
 import com.eatgo.security.JwtUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class AuthService {
@@ -39,20 +40,17 @@ public class AuthService {
 
     public JwtResponse registerUser(RegisterRequest signUpRequest) {
         String username = signUpRequest.getUsername() != null ? signUpRequest.getUsername().trim() : "";
-        String email = signUpRequest.getEmail() != null ? signUpRequest.getEmail().trim() : "";
-        String password = signUpRequest.getPassword() != null ? signUpRequest.getPassword().trim() : "";
+        String password = signUpRequest.getPassword() != null ? signUpRequest.getPassword() : "";
 
-        // Check if username or email already exists
+        // Student accounts use a username only; reserve an undeliverable internal value for the legacy non-null DB column.
         if (userRepository.findByUsernameIgnoreCase(username).isPresent()) {
-            throw new RuntimeException("Error: Username is already taken!");
-        }
-        if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
-            throw new RuntimeException("Error: Email is already in use!");
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT, "Username is already taken.");
         }
         // Create new user account
         User user = new User();
         user.setUsername(username);
-        user.setEmail(email);
+        user.setEmail("n" + UUID.randomUUID().toString().replace("-", "") + "@x.invalid");
         user.setPassword(encoder.encode(password));
 
         // Generate guaranteed-unique permanent customer code
@@ -76,19 +74,24 @@ public class AuthService {
         user.setRoles(roles);
         User savedUser = userRepository.save(user);
 
-        // Build response
-        return new JwtResponse(null, savedUser.getId().hashCode() & 0xffffffffL,
-                savedUser.getId().toString(), savedUser.getUsername(), savedUser.getEmail(), new String[]{"CUSTOMER"}, savedUser.getCustomerCode());
+        // Sign the new student in immediately and return the same token shape as /auth/login.
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(savedUser.getUsername(), password));
+        String jwt = jwtUtils.generateJwtToken(authentication);
+        String[] grantedRoles = authentication.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .toArray(String[]::new);
+        return new JwtResponse(jwt, savedUser.getId().hashCode() & 0xffffffffL,
+                savedUser.getId().toString(), savedUser.getUsername(), null, grantedRoles, savedUser.getCustomerCode());
     }
 
     public JwtResponse authenticateUser(LoginRequest loginRequest) {
         String rawUsername = loginRequest.getUsername() != null ? loginRequest.getUsername().trim() : "";
-        String rawPassword = loginRequest.getPassword() != null ? loginRequest.getPassword().trim() : "";
+        String rawPassword = loginRequest.getPassword() != null ? loginRequest.getPassword() : "";
 
-        // Case-insensitive lookup to find the canonical username stored in DB
+        // Sign-in is intentionally username-only (email is collected during student registration).
         User user = userRepository.findByUsernameIgnoreCase(rawUsername)
-                .or(() -> userRepository.findByEmailIgnoreCase(rawUsername))
-                .orElseThrow(() -> new RuntimeException("Invalid username or password"));
+                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
 
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(user.getUsername(), rawPassword));
@@ -99,6 +102,11 @@ public class AuthService {
                 .map(auth -> auth.getAuthority())
                 .collect(java.util.stream.Collectors.toSet());
         return new JwtResponse(jwt, user.getId().hashCode() & 0xffffffffL,
-                user.getId().toString(), user.getUsername(), user.getEmail(), roles.toArray(new String[0]), user.getCustomerCode());
+                user.getId().toString(), user.getUsername(), publicEmail(user), roles.toArray(new String[0]), user.getCustomerCode());
+    }
+
+    private String publicEmail(User user) {
+        String email = user.getEmail();
+        return email != null && email.endsWith("@x.invalid") ? null : email;
     }
 }

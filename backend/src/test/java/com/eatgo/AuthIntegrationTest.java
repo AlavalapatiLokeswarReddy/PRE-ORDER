@@ -33,7 +33,6 @@ class AuthIntegrationTest {
         // 1. Register new user
         RegisterRequest register = new RegisterRequest();
         register.setUsername("testuser1");
-        register.setEmail("testuser1@example.com");
         register.setPassword("password123");
 
         mockMvc.perform(post("/auth/register")
@@ -55,6 +54,5 @@ class AuthIntegrationTest {
         JwtResponse jwtResponse = objectMapper.readValue(result.getResponse().getContentAsString(), JwtResponse.class);
         assertThat(jwtResponse.getToken()).isNotBlank();
         assertThat(jwtResponse.getUsername()).isEqualTo("testuser1");
-        assertThat(jwtResponse.getEmail()).isEqualTo("testuser1@example.com");
     }
 }

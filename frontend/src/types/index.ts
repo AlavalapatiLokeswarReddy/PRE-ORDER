@@ -16,7 +16,7 @@ export type OrderStatus =
 export interface User {
   id?: string;        // UUID string for order creation
   username: string;
-  email: string;
+  email?: string | null;
   roles: string[];
   customerCode?: string; // e.g. CUST-1001
 }
@@ -28,7 +28,7 @@ export interface AuthResponse {
   id: number;
   userId: string;     // actual UUID string
   username: string;
-  email: string;
+  email?: string | null;
   roles: string[];
   customerCode?: string;
 }

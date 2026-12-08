@@ -5,12 +5,14 @@ import com.eatgo.repository.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.util.Set;
 
 @Configuration
+@Profile({"dev", "test"})
 public class DataInitializer {
 
     @Bean
@@ -100,16 +102,23 @@ public class DataInitializer {
             adminUser.setCustomerCode("ADMIN-0001");
             userRepository.save(adminUser);
 
-            // 3. Reddy Gari Vindu Restaurant + Full Menu
-            if (restaurantRepository.count() == 0) {
-                Restaurant r = new Restaurant();
-                r.setName("Reddy Gari Vindu");
-                r.setDescription("Where tradition meets taste. Freshly prepared meals, ready when you arrive.");
-                r.setAddress("Near Maruthi Mega City, near Pulla Reddy Engineering College, Kalluru, Andhra Pradesh");
-                r.setContactPhone("");
-                r.setDefaultPreparationTimeMinutes(30);
-                r.setGracePeriodMinutes(15);
-                r = restaurantRepository.save(r);
+            // 3. Always ensure the demo restaurant exists, even when another restaurant was
+            // already added to a persistent database. This prevents an empty demo menu.
+            Restaurant r = restaurantRepository.findByNameIgnoreCase("Reddy Gari Vindu")
+                    .orElseGet(() -> {
+                        Restaurant restaurant = new Restaurant();
+                        restaurant.setName("Reddy Gari Vindu");
+                        restaurant.setDescription("Where tradition meets taste. Freshly prepared meals, ready when you arrive.");
+                        restaurant.setAddress("Near Maruthi Mega City, near Pulla Reddy Engineering College, Kalluru, Andhra Pradesh");
+                        restaurant.setContactPhone("");
+                        restaurant.setDefaultPreparationTimeMinutes(30);
+                        restaurant.setGracePeriodMinutes(15);
+                        return restaurantRepository.save(restaurant);
+                    });
+
+            // Seed a missing menu on an existing demo restaurant too, without duplicating
+            // categories or menu items on every application restart.
+            if (itemRepository.countByCategory_Restaurant_Id(r.getId()) == 0) {
 
                 // Veg Soups
                 MenuCategory vegSoups = cat(categoryRepository, r, "Veg Soups");
@@ -241,10 +250,13 @@ public class DataInitializer {
     }
 
     private MenuCategory cat(MenuCategoryRepository repo, Restaurant r, String name) {
-        MenuCategory c = new MenuCategory();
-        c.setName(name);
-        c.setRestaurant(r);
-        return repo.save(c);
+        return repo.findByRestaurantIdAndNameIgnoreCase(r.getId(), name)
+                .orElseGet(() -> {
+                    MenuCategory category = new MenuCategory();
+                    category.setName(name);
+                    category.setRestaurant(r);
+                    return repo.save(category);
+                });
     }
 
     private void item(MenuItemRepository repo, MenuCategory cat, String name, BigDecimal price, Integer prepMin) {

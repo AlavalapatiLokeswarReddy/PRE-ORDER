@@ -18,7 +18,6 @@ import RemoveIcon from '@mui/icons-material/Remove';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import PeopleIcon from '@mui/icons-material/People';
-import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
@@ -32,7 +31,6 @@ export const CartDrawer: React.FC = () => {
     commitmentAmountCents,
     remainingPayable,
     updateQuantity,
-    removeFromCart,
     clearCart,
     groupSize,
     setGroupSize,
@@ -43,7 +41,7 @@ export const CartDrawer: React.FC = () => {
     placeOrder,
   } = useCart();
 
-  const { isAuthenticated } = useAuth();
+  const { isStudentAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -64,9 +62,9 @@ export const CartDrawer: React.FC = () => {
   };
 
   const handleCheckout = async () => {
-    if (!isAuthenticated) {
+    if (!isStudentAuthenticated) {
       setIsDrawerOpen(false);
-      navigate('/student/auth', { state: { from: { pathname: window.location.pathname } } });
+      navigate('/student/auth', { state: { from: { pathname: '/cart' } } });
       return;
     }
 
@@ -110,7 +108,7 @@ export const CartDrawer: React.FC = () => {
           alignItems: 'center',
           justifyContent: 'space-between',
           borderBottom: '1px solid #f1f5f9',
-          bgcolor: '#f8fafc',
+          bgcolor: '#fffaf4',
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -120,7 +118,7 @@ export const CartDrawer: React.FC = () => {
               height: 40,
               borderRadius: 2.5,
               bgcolor: 'rgba(30, 60, 114, 0.1)',
-              color: '#1e3c72',
+              color: '#78350f',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -129,7 +127,7 @@ export const CartDrawer: React.FC = () => {
             <ShoppingBagOutlinedIcon />
           </Box>
           <div>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#1e3c72', lineHeight: 1.2 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#78350f', lineHeight: 1.2 }}>
               Your Pre-Order Tray
             </Typography>
             <Typography variant="caption" color="text.secondary">
@@ -215,7 +213,7 @@ export const CartDrawer: React.FC = () => {
                 sx={{
                   p: 1.75,
                   borderRadius: 2.5,
-                  bgcolor: '#f8fafc',
+                  bgcolor: '#fffaf4',
                   border: '1px solid #e2e8f0',
                   display: 'flex',
                   alignItems: 'center',
@@ -244,8 +242,8 @@ export const CartDrawer: React.FC = () => {
                         width: 48,
                         height: 48,
                         borderRadius: 1.5,
-                        bgcolor: 'rgba(30, 60, 114, 0.08)',
-                        color: '#1e3c72',
+                        bgcolor: 'rgba(120,53,15,.08)',
+                        color: '#78350f',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -259,7 +257,7 @@ export const CartDrawer: React.FC = () => {
                     <Typography variant="body2" sx={{ fontWeight: 700, color: '#1e293b' }} noWrap>
                       {ci.item.name}
                     </Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 800, color: '#ff6f00', mt: 0.25 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 800, color: '#d85c25', mt: 0.25 }}>
                       ₹{(ci.item.price * ci.quantity).toFixed(2)}
                       <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 0.75 }}>
                         (₹{ci.item.price.toFixed(2)} each)
@@ -295,7 +293,7 @@ export const CartDrawer: React.FC = () => {
                   <IconButton
                     size="small"
                     onClick={() => updateQuantity(ci.item.id, 1)}
-                    sx={{ p: 0.5, color: '#1e3c72' }}
+                    sx={{ p: 0.5, color: '#78350f' }}
                   >
                     <AddIcon fontSize="small" />
                   </IconButton>
@@ -309,7 +307,7 @@ export const CartDrawer: React.FC = () => {
           {/* Group Size Controls */}
           <Box sx={{ mb: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.25 }}>
-              <PeopleIcon fontSize="small" sx={{ color: '#1e3c72' }} />
+              <PeopleIcon fontSize="small" sx={{ color: '#78350f' }} />
               <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1e293b' }}>
                 Group Size / Guests:
               </Typography>
@@ -327,7 +325,7 @@ export const CartDrawer: React.FC = () => {
                   sx={{
                     fontWeight: 700,
                     borderRadius: 2,
-                    borderColor: groupSize === size ? '#1e3c72' : '#cbd5e1',
+                    borderColor: groupSize === size ? '#78350f' : '#cbd5e1',
                   }}
                 />
               ))}
@@ -337,7 +335,7 @@ export const CartDrawer: React.FC = () => {
           {/* Expected Arrival Time Controls */}
           <Box sx={{ mb: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.25 }}>
-              <AccessTimeIcon fontSize="small" sx={{ color: '#ff6f00' }} />
+              <AccessTimeIcon fontSize="small" sx={{ color: '#d85c25' }} />
               <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#1e293b' }}>
                 Expected Arrival Time:
               </Typography>
@@ -387,7 +385,7 @@ export const CartDrawer: React.FC = () => {
               onChange={(e) => setArrivalTime(e.target.value)}
               slotProps={{ inputLabel: { shrink: true } }}
               sx={{
-                bgcolor: '#f8fafc',
+                bgcolor: '#fffaf4',
                 borderRadius: 2,
                 '& .MuiOutlinedInput-root': { borderRadius: 2 },
               }}
@@ -411,7 +409,7 @@ export const CartDrawer: React.FC = () => {
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontWeight: 600 }}>
                 Est. Prep Time
               </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 800, color: '#1e3c72' }}>
+              <Typography variant="body2" sx={{ fontWeight: 800, color: '#78350f' }}>
                 ~{estimatedCartPrepMinutes} mins
               </Typography>
               <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.65rem' }}>
@@ -461,14 +459,14 @@ export const CartDrawer: React.FC = () => {
 
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
             <div>
-              <Typography variant="body2" sx={{ fontWeight: 700, color: '#ff6f00' }}>
+              <Typography variant="body2" sx={{ fontWeight: 700, color: '#d85c25' }}>
                 Commitment Deposit:
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 25% (min ₹50) — pay after acceptance
               </Typography>
             </div>
-            <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#ff6f00' }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#d85c25' }}>
               ₹{depositRupees.toFixed(2)}
             </Typography>
           </Box>
@@ -500,16 +498,16 @@ export const CartDrawer: React.FC = () => {
               fontSize: '1rem',
               borderRadius: 2.5,
               textTransform: 'none',
-              background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+              background: 'linear-gradient(135deg, #78350f 0%, #9a491e 100%)',
               boxShadow: '0 6px 18px rgba(30, 60, 114, 0.28)',
               '&:hover': {
-                background: 'linear-gradient(135deg, #14274e 0%, #1e3c72 100%)',
+                background: 'linear-gradient(135deg, #54240a 0%, #78350f 100%)',
               },
             }}
           >
             {loading ? (
               <CircularProgress size={24} color="inherit" />
-            ) : isAuthenticated ? (
+            ) : isStudentAuthenticated ? (
               'Send Pre-Order Request'
             ) : (
               'Sign In to Pre-Order'

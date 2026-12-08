@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Container,
@@ -56,7 +56,7 @@ export const StaffOrderDetailPage: React.FC = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const fetchOrder = async () => {
+  const fetchOrder = useCallback(async () => {
     if (!orderId) return;
     try {
       const data = await orderApi.getOrder(orderId);
@@ -66,11 +66,11 @@ export const StaffOrderDetailPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [orderId]);
 
   useEffect(() => {
-    fetchOrder();
-  }, [orderId]);
+    void fetchOrder();
+  }, [fetchOrder]);
 
   const handleAction = async (action: () => Promise<Order>, successMsg: string) => {
     try {
@@ -132,7 +132,7 @@ export const StaffOrderDetailPage: React.FC = () => {
         {/* Header bar */}
         <Box
           sx={{
-            background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+            background: 'linear-gradient(135deg, #78350f 0%, #9a491e 100%)',
             color: 'white',
             p: 3,
           }}
@@ -171,7 +171,7 @@ export const StaffOrderDetailPage: React.FC = () => {
                 <Typography variant="body1" sx={{ fontWeight: 800 }}>
                   {order.customerName || 'Customer'}
                 </Typography>
-                <Typography variant="body2" sx={{ color: '#ff6f00', fontWeight: 700 }}>
+                <Typography variant="body2" sx={{ color: '#d85c25', fontWeight: 700 }}>
                   {order.customerCode || 'CUST-XXXX'}
                 </Typography>
               </Box>
@@ -214,7 +214,7 @@ export const StaffOrderDetailPage: React.FC = () => {
                       alignItems: 'center',
                       py: 0.75,
                       px: 1.5,
-                      bgcolor: '#f8fafc',
+                      bgcolor: '#fffaf4',
                       borderRadius: 2,
                     }}
                   >
@@ -257,7 +257,7 @@ export const StaffOrderDetailPage: React.FC = () => {
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
               <Typography variant="body2" color="text.secondary">Commitment Deposit (25%, min ₹50)</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#ff6f00' }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#d85c25' }}>
                   ₹{deposit.toFixed(0)}
                 </Typography>
                 {order.paymentStatus === 'PAID' && (
@@ -284,7 +284,7 @@ export const StaffOrderDetailPage: React.FC = () => {
                 <Chip
                   size="small"
                   label={`~${order.estimatedPreparationTimeMinutes} mins`}
-                  sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700, bgcolor: 'rgba(30,60,114,0.08)', color: '#1e3c72' }}
+                  sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700, bgcolor: 'rgba(120,53,15,.08)', color: '#78350f' }}
                 />
               </Box>
             )}
@@ -345,9 +345,9 @@ export const StaffOrderDetailPage: React.FC = () => {
                   fontWeight: 800,
                   py: 1.5,
                   fontSize: '1.05rem',
-                  background: 'linear-gradient(135deg, #e65100 0%, #ff9800 100%)',
+                  background: 'linear-gradient(135deg, #9f3d15 0%, #e17832 100%)',
                   color: 'white',
-                  '&:hover': { background: 'linear-gradient(135deg, #bf360c 0%, #e65100 100%)' },
+                  '&:hover': { background: 'linear-gradient(135deg, #bf360c 0%, #9f3d15 100%)' },
                 }}
               >
                 {actionLoading ? 'Starting Preparation...' : '🔥 Start Cooking'}

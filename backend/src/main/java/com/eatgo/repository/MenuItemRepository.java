@@ -6,4 +6,5 @@ import java.util.UUID;
 
 public interface MenuItemRepository extends JpaRepository<MenuItem, UUID> {
     // Additional query methods can be added as needed
+    long countByCategory_Restaurant_Id(UUID restaurantId);
 }

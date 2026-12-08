@@ -1,7 +1,8 @@
 import axios from 'axios';
-import { AuthResponse, MenuCategory, MenuItem, Order, OrderStatus, Restaurant, User } from '../types';
+import { AuthResponse, MenuCategory, MenuItem, Order, OrderStatus, Restaurant } from '../types';
 
-const API_BASE_URL = ''; // Relative path leverages Vite dev proxy & same-origin prod
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const API_BASE_URL = configuredApiBaseUrl ? configuredApiBaseUrl.replace(/\/+$/, '') : '';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -13,6 +14,13 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use((config) => {
   const url = config.url || '';
   const method = (config.method || 'get').toLowerCase();
+
+  // Public auth requests should never inherit an expired/stale session token.
+  if (url.includes('/auth/login') || url.includes('/auth/register')) {
+    delete config.headers.Authorization;
+    delete config.headers.authorization;
+    return config;
+  }
 
   // Differentiate endpoints by role requirement
   const isStaffEndpoint =
@@ -43,7 +51,9 @@ apiClient.interceptors.request.use((config) => {
     const onStaffPage =
       currentPath.startsWith('/kitchen') ||
       currentPath.startsWith('/staff') ||
-      currentPath.startsWith('/admin');
+      currentPath.startsWith('/admin') ||
+      currentPath === '/restaurant' ||
+      currentPath.startsWith('/restaurant/');
 
     if (onStaffPage) {
       token = localStorage.getItem('staff_token') || localStorage.getItem('token') || localStorage.getItem('student_token');
@@ -82,8 +92,8 @@ export const authApi = {
     const res = await apiClient.post<AuthResponse>('/auth/login', { username, password });
     return res.data;
   },
-  register: async (username: string, email: string, password: string): Promise<AuthResponse> => {
-    const res = await apiClient.post<AuthResponse>('/auth/register', { username, email, password });
+  register: async (username: string, password: string): Promise<AuthResponse> => {
+    const res = await apiClient.post<AuthResponse>('/auth/register', { username, password });
     return res.data;
   },
 };

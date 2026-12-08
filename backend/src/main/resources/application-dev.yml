@@ -20,4 +20,4 @@ jwt:
   expirationMs: 86400000
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:${PORT:8080}}

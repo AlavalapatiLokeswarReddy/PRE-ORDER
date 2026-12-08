@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Container,
@@ -33,6 +33,11 @@ import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import { Order, OrderStatus, Restaurant } from '../types';
 import { orderApi, restaurantApi } from '../services/api';
 
+const getRequestError = (error: unknown, fallback: string) => {
+  const requestError = error as { response?: { data?: { message?: string } }; message?: string };
+  return requestError.response?.data?.message || requestError.message || fallback;
+};
+
 export const KitchenDashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -42,43 +47,43 @@ export const KitchenDashboardPage: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState<string>('ALL');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const fetchRestaurants = async () => {
+  const fetchRestaurants = useCallback(async () => {
     try {
       const data = await restaurantApi.getAll();
       setRestaurants(data);
-      if (data.length > 0 && !selectedRestaurantId) {
-        setSelectedRestaurantId(data[0].id);
-      }
-    } catch (err) {
-      console.error('Failed to load restaurants', err);
+      if (data.length > 0) setSelectedRestaurantId((current) => current || data[0].id);
+    } catch (err: unknown) {
+      setMessage({ type: 'error', text: getRequestError(err, 'Could not load the kitchen list. Refresh to try again.') });
+    } finally {
+      setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchOrders = async (silent = false) => {
+  const fetchOrders = useCallback(async (silent = false) => {
     if (!selectedRestaurantId) return;
     try {
       // Only show full-page loading on first fetch; subsequent polls are silent
       if (!silent) setLoading(true);
       const data = await orderApi.getByRestaurant(selectedRestaurantId);
       setOrders(data);
-    } catch (err: any) {
-      console.error(err);
+    } catch (err: unknown) {
+      setMessage({ type: 'error', text: getRequestError(err, 'Could not load orders. Check the kitchen connection and refresh.') });
     } finally {
       if (!silent) setLoading(false);
     }
-  };
+  }, [selectedRestaurantId]);
 
   useEffect(() => {
-    fetchRestaurants();
-  }, []);
+    void fetchRestaurants();
+  }, [fetchRestaurants]);
 
   useEffect(() => {
     if (selectedRestaurantId) {
-      fetchOrders(false); // first load — show spinner
-      const interval = setInterval(() => fetchOrders(true), 6000); // silent 6s poll
+      void fetchOrders(false); // first load — show spinner
+      const interval = setInterval(() => void fetchOrders(true), 6000); // silent 6s poll
       return () => clearInterval(interval);
     }
-  }, [selectedRestaurantId]);
+  }, [selectedRestaurantId, fetchOrders]);
 
   const handleAction = async (action: () => Promise<any>, successText: string) => {
     try {
@@ -249,23 +254,23 @@ export const KitchenDashboardPage: React.FC = () => {
                     '&:hover': { boxShadow: 8, transform: 'translateY(-2px)' },
                     borderTop:
                       order.status === 'PREPARATION_STARTED'
-                        ? '5px solid #ff9800'
+                        ? '5px solid #e17832'
                         : order.status === 'CUSTOMER_ARRIVED'
                         ? '5px solid #4caf50'
                         : order.status === 'REQUESTED'
                         ? '5px solid #f44336'
                         : order.status === 'AWAITING_COMMITMENT'
                         ? '5px solid #0288d1'
-                        : '5px solid #1e3c72',
+                        : '5px solid #78350f',
                   }}
                 >
                   <CardContent>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
                       <Box>
-                        <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#1e3c72', fontSize: '1.05rem', lineHeight: 1.2 }}>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#78350f', fontSize: '1.05rem', lineHeight: 1.2 }}>
                           Customer Name: {order.customerName || 'Customer'}
                         </Typography>
-                        <Typography variant="body2" sx={{ fontWeight: 700, color: '#ff6f00', mt: 0.25 }}>
+                        <Typography variant="body2" sx={{ fontWeight: 700, color: '#d85c25', mt: 0.25 }}>
                           Customer ID: {order.customerCode || 'CUST-1001'}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
@@ -305,7 +310,7 @@ export const KitchenDashboardPage: React.FC = () => {
                     )}
 
                     {order.estimatedPreparationTimeMinutes && (
-                      <Typography variant="caption" sx={{ display: 'block', mb: 0.5, fontWeight: 700, color: '#1e3c72' }}>
+                      <Typography variant="caption" sx={{ display: 'block', mb: 0.5, fontWeight: 700, color: '#78350f' }}>
                         Est. Prep Time: ~{order.estimatedPreparationTimeMinutes} mins
                       </Typography>
                     )}
@@ -352,10 +357,10 @@ export const KitchenDashboardPage: React.FC = () => {
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Typography variant="body2" sx={{ fontWeight: 700, color: '#ff6f00' }}>
+                      <Typography variant="body2" sx={{ fontWeight: 700, color: '#d85c25' }}>
                         Commitment Deposit:
                       </Typography>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#ff6f00' }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#d85c25' }}>
                         ₹{deposit.toFixed(0)}
                       </Typography>
                     </Box>

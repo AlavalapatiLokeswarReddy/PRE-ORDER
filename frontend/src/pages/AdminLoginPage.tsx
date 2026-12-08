@@ -42,7 +42,7 @@ export const AdminLoginPage: React.FC = () => {
     setLoading(true);
     try {
       const cleanUsername = username.trim();
-      const cleanPassword = password.trim();
+      const cleanPassword = password;
       const loggedInUser = await login(cleanUsername, cleanPassword);
       const isAdministrator = loggedInUser.roles.some((r) =>
         ['ROLE_ADMIN', 'ADMIN'].includes(r)

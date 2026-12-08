@@ -16,12 +16,34 @@ import {
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
-import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
 import { useAuth } from '../context/AuthContext';
+
+type AuthRequestError = {
+  message?: string;
+  response?: {
+    status?: number;
+    data?: { message?: string };
+  };
+};
+
+const getAuthErrorMessage = (error: unknown, fallback: string) => {
+  const requestError = error as AuthRequestError;
+  const status = requestError?.response?.status;
+
+  if (status === 502 || status === 503 || status === 504 || requestError?.message === 'Network Error') {
+    return 'The sign-in service is not responding yet. Keep both Eat & Go windows open and retry after the backend has finished starting.';
+  }
+  if (status === 403) {
+    return requestError?.response?.data?.message || 'The running app server refused the sign-in request. Close both Eat & Go windows, start the updated project with start-dev.ps1, and open the URL it launches.';
+  }
+  if (status === 401) return 'That username or password is incorrect. Try again or create a student account under Sign Up.';
+
+  return requestError?.response?.data?.message || requestError?.message || fallback;
+};
 
 export const StudentAuthPage: React.FC = () => {
   const { login, register, isStudentAuthenticated } = useAuth();
@@ -40,7 +62,6 @@ export const StudentAuthPage: React.FC = () => {
 
   // Sign Up fields
   const [studentName, setStudentName] = useState('');
-  const [email, setEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showSignupPassword, setShowSignupPassword] = useState(false);
@@ -70,9 +91,9 @@ export const StudentAuthPage: React.FC = () => {
     e.preventDefault();
     setError(null);
     const cleanId = loginIdentifier.trim();
-    const cleanPass = loginPassword.trim();
+    const cleanPass = loginPassword;
     if (!cleanId || !cleanPass) {
-      setError('Please enter your email or username and password.');
+      setError('Please enter your username and password.');
       return;
     }
     setLoading(true);
@@ -80,12 +101,8 @@ export const StudentAuthPage: React.FC = () => {
       await login(cleanId, cleanPass, 'student');
       const target = locationState?.from?.pathname || '/';
       navigate(target, { replace: true });
-    } catch (err: any) {
-      setError(
-        err?.response?.data?.message ||
-          err?.message ||
-          'Invalid email/username or password. Please try again.'
-      );
+    } catch (err: unknown) {
+      setError(getAuthErrorMessage(err, 'Invalid username or password. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -95,16 +112,11 @@ export const StudentAuthPage: React.FC = () => {
     e.preventDefault();
     setError(null);
     const cleanName = studentName.trim();
-    const cleanEmail = email.trim();
-    const cleanPass = signupPassword.trim();
-    const cleanConfirm = confirmPassword.trim();
+    const cleanPass = signupPassword;
+    const cleanConfirm = confirmPassword;
 
     if (cleanName.length < 3 || cleanName.length > 20) {
       setError('Student name / username must be between 3 and 20 characters.');
-      return;
-    }
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      setError('Please enter a valid email address.');
       return;
     }
     if (cleanPass.length < 6 || cleanPass.length > 40) {
@@ -118,15 +130,11 @@ export const StudentAuthPage: React.FC = () => {
 
     setLoading(true);
     try {
-      await register(cleanName, cleanEmail, cleanPass);
+      await register(cleanName, cleanPass);
       const target = locationState?.from?.pathname || '/';
       navigate(target, { replace: true });
-    } catch (err: any) {
-      setError(
-        err?.response?.data?.message ||
-          err?.message ||
-          'Registration failed. Try another username or email.'
-      );
+    } catch (err: unknown) {
+      setError(getAuthErrorMessage(err, 'Registration failed. Try another username.'));
     } finally {
       setLoading(false);
     }
@@ -141,7 +149,7 @@ export const StudentAuthPage: React.FC = () => {
         justifyContent: 'center',
         py: 5,
         px: 2,
-        background: 'linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%)',
+        background: 'linear-gradient(180deg, #fffaf4 0%, #edf2f7 100%)',
       }}
     >
       <Container maxWidth="xs">
@@ -172,7 +180,7 @@ export const StudentAuthPage: React.FC = () => {
               width: 54,
               height: 54,
               borderRadius: 3,
-              background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+              background: 'linear-gradient(135deg, #78350f 0%, #9a491e 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -184,7 +192,7 @@ export const StudentAuthPage: React.FC = () => {
             <SchoolOutlinedIcon sx={{ fontSize: 30 }} />
           </Box>
 
-          <Typography variant="h5" sx={{ fontWeight: 800, color: '#1e3c72', textAlign: 'center' }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: '#78350f', textAlign: 'center' }}>
             Student Portal
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2.5, textAlign: 'center' }}>
@@ -215,8 +223,9 @@ export const StudentAuthPage: React.FC = () => {
                 margin="normal"
                 required
                 fullWidth
-                id="student-email"
-                label="Email or Username"
+                id="student-username"
+                label="Username"
+                placeholder="Enter your username"
                 autoComplete="username"
                 autoFocus
                 value={loginIdentifier}
@@ -225,7 +234,7 @@ export const StudentAuthPage: React.FC = () => {
                   input: {
                     startAdornment: (
                       <InputAdornment position="start">
-                        <EmailOutlinedIcon color="action" />
+                        <PersonOutlinedIcon color="action" />
                       </InputAdornment>
                     ),
                   },
@@ -274,9 +283,9 @@ export const StudentAuthPage: React.FC = () => {
                   fontWeight: 700,
                   fontSize: '1rem',
                   borderRadius: 2.5,
-                  background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+                  background: 'linear-gradient(135deg, #78350f 0%, #9a491e 100%)',
                   '&:hover': {
-                    background: 'linear-gradient(135deg, #14274e 0%, #1e3c72 100%)',
+                    background: 'linear-gradient(135deg, #54240a 0%, #78350f 100%)',
                   },
                 }}
               >
@@ -312,26 +321,6 @@ export const StudentAuthPage: React.FC = () => {
                     startAdornment: (
                       <InputAdornment position="start">
                         <PersonOutlinedIcon color="action" />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-              <TextField
-                margin="normal"
-                required
-                fullWidth
-                id="signup-email"
-                label="Email Address"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <EmailOutlinedIcon color="action" />
                       </InputAdornment>
                     ),
                   },

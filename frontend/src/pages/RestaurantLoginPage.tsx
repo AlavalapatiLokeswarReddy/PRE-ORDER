@@ -8,7 +8,6 @@ import {
   Box,
   Alert,
   CircularProgress,
-  Divider,
   InputAdornment,
   IconButton,
   Card,
@@ -116,7 +115,7 @@ export const RestaurantLoginPage: React.FC = () => {
               width: 56,
               height: 56,
               borderRadius: 3,
-              background: 'linear-gradient(135deg, #ff6f00 0%, #ff9800 100%)',
+              background: 'linear-gradient(135deg, #d85c25 0%, #e17832 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -209,10 +208,10 @@ export const RestaurantLoginPage: React.FC = () => {
                 fontWeight: 700,
                 fontSize: '1rem',
                 borderRadius: 2.5,
-                background: 'linear-gradient(135deg, #ff6f00 0%, #f57c00 100%)',
+                background: 'linear-gradient(135deg, #d85c25 0%, #bb4f1d 100%)',
                 boxShadow: '0 4px 14px rgba(255, 111, 0, 0.35)',
                 '&:hover': {
-                  background: 'linear-gradient(135deg, #e65100 0%, #ff6f00 100%)',
+                  background: 'linear-gradient(135deg, #9f3d15 0%, #d85c25 100%)',
                 },
               }}
             >

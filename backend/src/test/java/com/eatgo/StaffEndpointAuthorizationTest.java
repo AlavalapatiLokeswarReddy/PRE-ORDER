@@ -96,6 +96,15 @@ class StaffEndpointAuthorizationTest {
     }
 
     @Test
+    void studentCannotReadAnotherCustomersOrderList() throws Exception {
+        String studentJwt = loginWithRole("CUSTOMER");
+
+        mockMvc.perform(get("/api/orders/customer/" + UUID.randomUUID())
+                        .header("Authorization", "Bearer " + studentJwt))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void staffCannotAccessCustomerOnlyOrderActions() throws Exception {
         String staffJwt = loginWithRole("RESTAURANT");
         UUID someId = UUID.randomUUID();

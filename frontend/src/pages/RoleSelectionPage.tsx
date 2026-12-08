@@ -28,7 +28,7 @@ export const RoleSelectionPage: React.FC = () => {
         justifyContent: 'center',
         py: 6,
         px: 2,
-        background: 'linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%)',
+        background: 'linear-gradient(180deg, #fffaf4 0%, #edf2f7 100%)',
       }}
     >
       <Container maxWidth="md">
@@ -57,7 +57,7 @@ export const RoleSelectionPage: React.FC = () => {
                 width: 56,
                 height: 56,
                 borderRadius: 3,
-                background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+                background: 'linear-gradient(135deg, #78350f 0%, #9a491e 100%)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -68,7 +68,7 @@ export const RoleSelectionPage: React.FC = () => {
             >
               <RestaurantMenuIcon sx={{ fontSize: 30 }} />
             </Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: '#1e3c72', letterSpacing: '-0.5px' }}>
+            <Typography variant="h4" sx={{ fontWeight: 800, color: '#78350f', letterSpacing: '-0.5px' }}>
               Choose Your Role
             </Typography>
             <Typography variant="body1" color="text.secondary" sx={{ mt: 0.75 }}>
@@ -98,7 +98,7 @@ export const RoleSelectionPage: React.FC = () => {
                 '&:hover': {
                   transform: 'translateY(-3px)',
                   boxShadow: '0 12px 28px rgba(30, 60, 114, 0.12)',
-                  borderColor: '#1e3c72',
+                  borderColor: '#78350f',
                 },
               }}
             >
@@ -109,7 +109,7 @@ export const RoleSelectionPage: React.FC = () => {
                       width: 48,
                       height: 48,
                       borderRadius: 2.5,
-                      bgcolor: '#1e3c72',
+                      bgcolor: '#78350f',
                       color: 'white',
                       display: 'flex',
                       alignItems: 'center',
@@ -127,7 +127,7 @@ export const RoleSelectionPage: React.FC = () => {
                   />
                 </Box>
 
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#1e3c72', mb: 1 }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: '#78350f', mb: 1 }}>
                   Student / User
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 3, lineHeight: 1.6 }}>
@@ -145,9 +145,9 @@ export const RoleSelectionPage: React.FC = () => {
                   fontWeight: 700,
                   borderRadius: 2.5,
                   textTransform: 'none',
-                  background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+                  background: 'linear-gradient(135deg, #78350f 0%, #9a491e 100%)',
                   '&:hover': {
-                    background: 'linear-gradient(135deg, #14274e 0%, #1e3c72 100%)',
+                    background: 'linear-gradient(135deg, #54240a 0%, #78350f 100%)',
                   },
                 }}
               >
@@ -170,7 +170,7 @@ export const RoleSelectionPage: React.FC = () => {
                 '&:hover': {
                   transform: 'translateY(-3px)',
                   boxShadow: '0 12px 28px rgba(255, 111, 0, 0.14)',
-                  borderColor: '#ff6f00',
+                  borderColor: '#d85c25',
                 },
               }}
             >
@@ -181,7 +181,7 @@ export const RoleSelectionPage: React.FC = () => {
                       width: 48,
                       height: 48,
                       borderRadius: 2.5,
-                      bgcolor: '#ff6f00',
+                      bgcolor: '#d85c25',
                       color: 'white',
                       display: 'flex',
                       alignItems: 'center',
@@ -217,9 +217,9 @@ export const RoleSelectionPage: React.FC = () => {
                   fontWeight: 700,
                   borderRadius: 2.5,
                   textTransform: 'none',
-                  background: 'linear-gradient(135deg, #ff6f00 0%, #f57c00 100%)',
+                  background: 'linear-gradient(135deg, #d85c25 0%, #bb4f1d 100%)',
                   '&:hover': {
-                    background: 'linear-gradient(135deg, #e65100 0%, #ff6f00 100%)',
+                    background: 'linear-gradient(135deg, #9f3d15 0%, #d85c25 100%)',
                   },
                 }}
               >

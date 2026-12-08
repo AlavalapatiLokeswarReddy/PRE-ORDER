@@ -1,41 +1,63 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { createTheme, ThemeProvider, CssBaseline, Box, Snackbar, Alert } from '@mui/material';
+import React, { Suspense } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { createTheme, ThemeProvider, CssBaseline, Box, Snackbar, Alert, CircularProgress } from '@mui/material';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { RoleProtectedRoute } from './components/RoleProtectedRoute';
 import { CartProvider } from './context/CartContext';
 import { CartDrawer } from './components/CartDrawer';
 import { Navbar } from './components/Navbar';
-import { RestaurantListPage } from './pages/RestaurantListPage';
-import { RestaurantDetailPage } from './pages/RestaurantDetailPage';
-import { CustomerOrdersPage } from './pages/CustomerOrdersPage';
-import { KitchenDashboardPage } from './pages/KitchenDashboardPage';
-import { RoleSelectionPage } from './pages/RoleSelectionPage';
-import { StudentAuthPage } from './pages/StudentAuthPage';
-import { StaffLoginPage } from './pages/StaffLoginPage';
-import { AdminLoginPage } from './pages/AdminLoginPage';
-import { DevRoleSwitcher } from './components/DevRoleSwitcher';
-import { StaffOrderDetailPage } from './pages/StaffOrderDetailPage';
+
+const RestaurantListPage = React.lazy(() => import('./pages/RestaurantListPage').then((page) => ({ default: page.RestaurantListPage })));
+const RestaurantDetailPage = React.lazy(() => import('./pages/RestaurantDetailPage').then((page) => ({ default: page.RestaurantDetailPage })));
+const CustomerOrdersPage = React.lazy(() => import('./pages/CustomerOrdersPage').then((page) => ({ default: page.CustomerOrdersPage })));
+const KitchenDashboardPage = React.lazy(() => import('./pages/KitchenDashboardPage').then((page) => ({ default: page.KitchenDashboardPage })));
+const RoleSelectionPage = React.lazy(() => import('./pages/RoleSelectionPage').then((page) => ({ default: page.RoleSelectionPage })));
+const StudentAuthPage = React.lazy(() => import('./pages/StudentAuthPage').then((page) => ({ default: page.StudentAuthPage })));
+const StaffLoginPage = React.lazy(() => import('./pages/StaffLoginPage').then((page) => ({ default: page.StaffLoginPage })));
+const AdminLoginPage = React.lazy(() => import('./pages/AdminLoginPage').then((page) => ({ default: page.AdminLoginPage })));
+const StaffOrderDetailPage = React.lazy(() => import('./pages/StaffOrderDetailPage').then((page) => ({ default: page.StaffOrderDetailPage })));
+const CartPage = React.lazy(() => import('./pages/CartPage').then((page) => ({ default: page.CartPage })));
 
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#1e3c72',
-      dark: '#14274e',
-      light: '#3a6073',
+      main: '#78350f',
+      dark: '#54240a',
+      light: '#a34b20',
     },
     secondary: {
-      main: '#ff6f00',
+      main: '#d85c25',
     },
     background: {
-      default: '#f8fafc',
+      default: '#fffaf4',
     },
   },
   typography: {
-    fontFamily: '"Plus Jakarta Sans", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"DM Sans", "Segoe UI", "Roboto", "Arial", sans-serif',
+    h1: { fontFamily: 'Manrope, "DM Sans", sans-serif', fontWeight: 800, letterSpacing: '-.055em' },
+    h2: { fontFamily: 'Manrope, "DM Sans", sans-serif', fontWeight: 800, letterSpacing: '-.045em' },
+    h3: { fontFamily: 'Manrope, "DM Sans", sans-serif', fontWeight: 800, letterSpacing: '-.035em' },
     button: {
       textTransform: 'none',
-      fontWeight: 600,
+      fontWeight: 700,
+    },
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: { borderRadius: 10, minHeight: 40 },
+        contained: { boxShadow: '0 6px 16px rgba(120,53,15,.12)' },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: { borderRadius: 16 },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        rounded: { borderRadius: 16 },
+      },
     },
   },
   shape: {
@@ -45,23 +67,22 @@ const theme = createTheme({
 
 // Inner component so it can use useAuth hook
 const AppContent: React.FC = () => {
-  const { toast, clearToast, isStudentAuthenticated } = useAuth();
-  const isStaffView =
-    typeof window !== 'undefined' &&
-    (window.location.pathname.startsWith('/kitchen') ||
-      window.location.pathname.startsWith('/staff') ||
-      window.location.pathname.startsWith('/admin'));
+  const { toast, clearToast } = useAuth();
+  const { pathname } = useLocation();
+  const isStaffView = ['/kitchen', '/staff', '/admin'].some((route) => pathname.startsWith(route));
 
   return (
-    <BrowserRouter>
+    <>
       <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <Navbar />
         {!isStaffView && <CartDrawer />}
         <Box sx={{ flexGrow: 1 }}>
+          <Suspense fallback={<Box sx={{ minHeight: '50vh', display: 'grid', placeItems: 'center' }}><CircularProgress /></Box>}>
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<RestaurantListPage />} />
             <Route path="/restaurants/:id" element={<RestaurantDetailPage />} />
+            <Route path="/cart" element={<CartPage />} />
             <Route path="/choose-role" element={<RoleSelectionPage />} />
             <Route path="/student/auth" element={<StudentAuthPage />} />
             <Route path="/login" element={<RoleSelectionPage />} />
@@ -101,9 +122,8 @@ const AppContent: React.FC = () => {
             {/* Catch-all */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </Box>
-        {/* Development-only quick role switcher */}
-        <DevRoleSwitcher />
       </Box>
 
       {/* Global toast notifications */}
@@ -122,7 +142,7 @@ const AppContent: React.FC = () => {
           {toast?.message}
         </Alert>
       </Snackbar>
-    </BrowserRouter>
+    </>
   );
 };
 
@@ -132,7 +152,9 @@ export const App: React.FC = () => {
       <CssBaseline />
       <AuthProvider>
         <CartProvider>
-          <AppContent />
+          <BrowserRouter>
+            <AppContent />
+          </BrowserRouter>
         </CartProvider>
       </AuthProvider>
     </ThemeProvider>

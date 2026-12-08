@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Container,
   Typography,
@@ -65,14 +65,14 @@ export const CustomerOrdersPage: React.FC = () => {
   // Rating state
   const [ratings, setRatings] = useState<{ [orderId: string]: number }>({});
 
-  const fetchOrders = async (showLoading = false) => {
+  const fetchOrders = useCallback(async (showLoading = false) => {
     if (!user) return;
     try {
       if (showLoading) setLoading(true);
       const customerId = user.id || '00000000-0000-0000-0000-000000000000';
       try {
         const data = await orderApi.getByCustomer(customerId);
-        setOrders(data.reverse()); // latest first
+        setOrders([...data].reverse()); // latest first
       } catch {
         setOrders([]);
       }
@@ -81,13 +81,13 @@ export const CustomerOrdersPage: React.FC = () => {
     } finally {
       if (showLoading) setLoading(false);
     }
-  };
+  }, [user]);
 
   useEffect(() => {
-    fetchOrders(true);
-    const interval = setInterval(() => fetchOrders(false), 2500);
+    void fetchOrders(true);
+    const interval = setInterval(() => void fetchOrders(false), 6000);
     return () => clearInterval(interval);
-  }, [user]);
+  }, [fetchOrders]);
 
   const handleOpenPayDialog = (order: Order) => {
     setPayingOrder(order);
@@ -261,7 +261,6 @@ export const CustomerOrdersPage: React.FC = () => {
             const timingText = calculateMinutesUntilArrival(order.expectedArrivalTime);
             const isPaid = order.paymentStatus === 'PAID';
             const isRefunded = order.paymentStatus === 'REFUNDED';
-            const isNonRefundable = order.refundStatus === 'NON_REFUNDABLE';
             const isRefundable = order.paymentStatus === 'PAID' && order.refundStatus === 'REFUNDABLE_BEFORE_PREPARATION';
             const canCancel = !['COMPLETED', 'NO_SHOW', 'REJECTED', 'CANCELLED_BEFORE_PREPARATION', 'CANCELLED_AFTER_PREPARATION',
               'PREPARATION_STARTED', 'READY', 'CUSTOMER_ARRIVED'].includes(order.status);
@@ -273,7 +272,7 @@ export const CustomerOrdersPage: React.FC = () => {
                 sx={{
                   borderRadius: 3,
                   overflow: 'hidden',
-                  borderLeft: order.status === 'READY' ? '6px solid #1e3c72' :
+                  borderLeft: order.status === 'READY' ? '6px solid #78350f' :
                     order.status === 'CONFIRMED' ? '6px solid #2e7d32' : undefined,
                 }}
               >
@@ -453,7 +452,7 @@ export const CustomerOrdersPage: React.FC = () => {
                             <Chip
                               size="small"
                               label={`~${order.estimatedPreparationTimeMinutes} mins`}
-                              sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700, bgcolor: 'rgba(30,60,114,0.08)', color: '#1e3c72' }}
+                              sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700, bgcolor: 'rgba(120,53,15,.08)', color: '#78350f' }}
                             />
                           </Box>
                         )}
@@ -542,7 +541,7 @@ export const CustomerOrdersPage: React.FC = () => {
           {payingOrder && (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {/* Order summary */}
-              <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, border: '1px solid rgba(0,0,0,0.08)' }}>
+              <Box sx={{ p: 2, bgcolor: '#fffaf4', borderRadius: 2, border: '1px solid rgba(0,0,0,0.08)' }}>
                 <Typography variant="body2" color="text.secondary">
                   Restaurant: <strong>{payingOrder.restaurantName || 'Reddy Gari Vindu'}</strong>
                 </Typography>

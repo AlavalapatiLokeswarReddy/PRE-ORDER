@@ -17,7 +17,7 @@ interface AuthContextType {
   staffToken: string | null;
   isStaffAuthenticated: boolean;
   login: (username: string, password: string, expectedRole?: 'student' | 'staff') => Promise<User>;
-  register: (username: string, email: string, password: string) => Promise<void>;
+  register: (username: string, password: string) => Promise<User>;
   logout: () => void;
   logoutStudent: () => void;
   logoutStaff: () => void;
@@ -34,7 +34,7 @@ function parseUser(auth: AuthResponse): User {
   return {
     id: auth.userId,          // real UUID from backend
     username: auth.username,
-    email: auth.email,
+    email: auth.email || '',
     roles: auth.roles || [],
     customerCode: auth.customerCode,
   };
@@ -48,16 +48,90 @@ const isStaffUser = (u: User | null): boolean => {
   );
 };
 
+type SessionRole = 'student' | 'staff';
+
+const readAndNormalizeSessionRole = (): SessionRole | null => {
+  const savedRole = localStorage.getItem('eatgo_active_role');
+  let role: SessionRole | null = savedRole === 'student' || savedRole === 'staff' ? savedRole : null;
+
+  if (!role) {
+    try {
+      const savedUser = localStorage.getItem('user');
+      if (savedUser) {
+        const user = JSON.parse(savedUser) as User;
+        if (Array.isArray(user.roles)) role = isStaffUser(user) ? 'staff' : 'student';
+      }
+    } catch {
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+    }
+  }
+
+  if (!role) {
+    const hasStudentSession = Boolean(localStorage.getItem('student_token') && localStorage.getItem('student_user'));
+    const hasStaffSession = Boolean(localStorage.getItem('staff_token') && localStorage.getItem('staff_user'));
+    if (hasStudentSession !== hasStaffSession) {
+      role = hasStudentSession ? 'student' : 'staff';
+    } else if (hasStudentSession && hasStaffSession) {
+      const path = window.location.pathname;
+      role = path.startsWith('/kitchen') || path.startsWith('/staff') || path.startsWith('/admin')
+        ? 'staff'
+        : 'student';
+    }
+  }
+
+  if (role === 'student') {
+    const legacyUser = localStorage.getItem('user');
+    if (!localStorage.getItem('student_user') && legacyUser) {
+      try {
+        const user = JSON.parse(legacyUser) as User;
+        if (Array.isArray(user.roles) && !isStaffUser(user)) localStorage.setItem('student_user', legacyUser);
+      } catch {
+        // Invalid legacy state is discarded below when its token is cleared.
+      }
+    }
+    if (!localStorage.getItem('student_token') && localStorage.getItem('token')) {
+      localStorage.setItem('student_token', localStorage.getItem('token')!);
+    }
+    localStorage.removeItem('staff_token');
+    localStorage.removeItem('staff_user');
+  } else if (role === 'staff') {
+    const legacyUser = localStorage.getItem('user');
+    if (!localStorage.getItem('staff_user') && legacyUser) {
+      try {
+        const user = JSON.parse(legacyUser) as User;
+        if (Array.isArray(user.roles) && isStaffUser(user)) localStorage.setItem('staff_user', legacyUser);
+      } catch {
+        // Invalid legacy state is discarded below.
+      }
+    }
+    if (!localStorage.getItem('staff_token') && localStorage.getItem('token')) {
+      localStorage.setItem('staff_token', localStorage.getItem('token')!);
+    }
+    localStorage.removeItem('student_token');
+    localStorage.removeItem('student_user');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+  }
+
+  if (role) localStorage.setItem('eatgo_active_role', role);
+  return role;
+};
+
 const isStaffPath = (path: string): boolean => {
   return (
     path.startsWith('/kitchen') ||
     path.startsWith('/staff') ||
     path.startsWith('/admin') ||
-    path.startsWith('/restaurant')
+    path === '/restaurant' ||
+    path.startsWith('/restaurant/')
   );
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Older app versions could leave both roles in storage. Use the last active
+  // identity and discard the stale opposite role once when the app loads.
+  const [persistedRole] = useState<SessionRole | null>(readAndNormalizeSessionRole);
   // Current route tracking for dynamic session switching
   const [currentPath, setCurrentPath] = useState<string>(
     typeof window !== 'undefined' ? window.location.pathname : '/'
@@ -93,11 +167,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // 1. Student Session
   const [studentToken, setStudentToken] = useState<string | null>(() => {
-    // Load only the dedicated student token; do NOT fall back to generic 'token' which may belong to staff.
-    return localStorage.getItem('student_token');
+    return persistedRole === 'staff' ? null : localStorage.getItem('student_token');
   });
 
   const [studentUser, setStudentUser] = useState<User | null>(() => {
+    if (persistedRole === 'staff') return null;
     const saved = localStorage.getItem('student_user');
     if (!saved) return null;
     try {
@@ -110,10 +184,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // 2. Staff Session
   const [staffToken, setStaffToken] = useState<string | null>(() => {
-    return localStorage.getItem('staff_token');
+    return persistedRole === 'student' ? null : localStorage.getItem('staff_token');
   });
 
   const [staffUser, setStaffUser] = useState<User | null>(() => {
+    if (persistedRole === 'student') return null;
     const saved = localStorage.getItem('staff_user');
     if (saved) {
       try {
@@ -152,13 +227,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (staffAccount) {
-      // Save staff session without overwriting student session
+      // Keep one active role per browser session so student and kitchen
+      // navigation cannot leak into each other.
+      setStudentToken(null);
+      setStudentUser(null);
+      localStorage.removeItem('student_token');
+      localStorage.removeItem('student_user');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.setItem('eatgo_active_role', 'staff');
       setStaffToken(jwt);
       setStaffUser(u);
       localStorage.setItem('staff_token', jwt);
       localStorage.setItem('staff_user', JSON.stringify(u));
     } else {
-      // Save student session without overwriting staff session
+      setStaffToken(null);
+      setStaffUser(null);
+      localStorage.removeItem('staff_token');
+      localStorage.removeItem('staff_user');
+      localStorage.setItem('eatgo_active_role', 'student');
       setStudentToken(jwt);
       setStudentUser(u);
       localStorage.setItem('student_token', jwt);
@@ -172,11 +259,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return u;
   };
 
-  const register = async (username: string, email: string, password: string) => {
-    await authApi.register(username, email, password);
-    // Auto-login after registration as student
-    await login(username, password);
+  const register = async (username: string, password: string): Promise<User> => {
+    const data = await authApi.register(username, password);
+    const u = parseUser(data);
+    const jwt = data.accessToken || data.token || '';
+    if (!jwt) {
+      throw new Error('Account was created, but the server did not return a sign-in token. Please sign in with your username.');
+    }
+    if (isStaffUser(u)) {
+      throw new Error('A new student account was expected, but the server returned a staff account.');
+    }
+    setStaffToken(null);
+    setStaffUser(null);
+    localStorage.removeItem('staff_token');
+    localStorage.removeItem('staff_user');
+    localStorage.setItem('eatgo_active_role', 'student');
+    setStudentToken(jwt);
+    setStudentUser(u);
+    localStorage.setItem('student_token', jwt);
+    localStorage.setItem('student_user', JSON.stringify(u));
+    localStorage.setItem('token', jwt);
+    localStorage.setItem('user', JSON.stringify(u));
     setToast({ message: `Account created! Welcome, ${username}! 🍽️`, severity: 'success' });
+    return u;
   };
 
   const logoutStudent = () => {
@@ -186,6 +291,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('student_user');
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('eatgo_active_role');
     setToast({ message: 'Customer account signed out.', severity: 'info' });
   };
 
@@ -194,6 +300,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setStaffUser(null);
     localStorage.removeItem('staff_token');
     localStorage.removeItem('staff_user');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('eatgo_active_role');
     setToast({ message: 'Staff portal signed out.', severity: 'info' });
   };
 
