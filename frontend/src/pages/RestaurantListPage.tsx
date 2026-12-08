@@ -38,8 +38,12 @@ export const RestaurantListPage: React.FC = () => {
     try {
       const data = await restaurantApi.getAll();
       setRestaurants(data);
-    } catch {
-      setError('We couldn’t reach the menu right now. Check your connection and try again.');
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'We couldn’t reach the menu right now. Check your connection and try again.',
+      );
     } finally {
       setLoading(false);
     }

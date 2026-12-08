@@ -70,7 +70,19 @@ apiClient.interceptors.request.use((config) => {
 
 // Response interceptor to handle expired sessions cleanly
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const contentType = String(response.headers['content-type'] || '').toLowerCase();
+    const requestUrl = response.config.url || '';
+    const isApiRequest = requestUrl.startsWith('/api/') || requestUrl.startsWith('/auth/');
+
+    // A static host can return index.html with HTTP 200 for an unconfigured
+    // /api route. Never let that HTML masquerade as valid JSON and crash a page.
+    if (isApiRequest && contentType.includes('text/html')) {
+      throw new Error('The backend is not connected. Set VITE_API_BASE_URL to your deployed backend URL.');
+    }
+
+    return response;
+  },
   (error) => {
     if (error.response?.status === 401) {
       const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
@@ -101,8 +113,11 @@ export const authApi = {
 // Restaurants API
 export const restaurantApi = {
   getAll: async (): Promise<Restaurant[]> => {
-    const res = await apiClient.get<Restaurant[]>('/api/restaurants');
-    return res.data;
+    const res = await apiClient.get<unknown>('/api/restaurants');
+    if (!Array.isArray(res.data)) {
+      throw new Error('The restaurant service returned an invalid response.');
+    }
+    return res.data as Restaurant[];
   },
   getById: async (id: string): Promise<Restaurant> => {
     const res = await apiClient.get<Restaurant>(`/api/restaurants/${id}`);
