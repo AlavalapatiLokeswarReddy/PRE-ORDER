@@ -311,6 +311,24 @@ public class DataInitializer {
 
     private String photoFor(String name, String foodType) {
         boolean nonVeg = "NON_VEG".equals(foodType);
+         if (name.matches(".*\\bwater bottle\\b.*"))
+             return "https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=900&q=80";
+         if (name.matches(".*\\bcurd rice\\b.*"))
+             return "https://shribhojnam.com/assets/images/chef/curd-rice.jpg";
+         if (name.matches(".*\\bkaju curry\\b.*"))
+             return "https://tailyam.com/cdn/shop/articles/Kaju_Curry.png?v=1745148537";
+         if (name.matches(".*\\bcrispy baby corn\\b.*"))
+             return "https://cdn.craftmymeals.com/recipes/chilli-baby-corn.webp";
+         if (name.matches(".*\\bveg manchurian balls?\\b.*"))
+             return "https://www.indianhealthyrecipe.com/wp-content/uploads/2024/01/sEme9gIbJH6e5-UnyX4ZHxFrhdn9Ew01XyF9OICPjGw.webp";
+         if (name.matches("^baby corn$"))
+             return "https://3.bp.blogspot.com/-MKohNM--c_w/W18tPEYPRjI/AAAAAAAAAOc/v6r7iV-vJF0MU48VcO4lKEuO25N3a6mbACLcBGAs/s1600/IMG_6634.jpeg";
+         if (name.matches("^mushroom$"))
+             return "https://revisfoodography.com/wp-content/uploads/2017/02/mushroom-65-main-500x500.jpg";
+         if (name.matches(".*\\bhoney chilli potato\\b.*"))
+             return "https://b.zmtcdn.com/data/pictures/chains/5/21435255/59ab6c4bd2584cf7942a118423137dd3.png";
+         if (name.matches("^gobi$"))
+             return "https://www.boldsky.com/img/1200x60x675/2021/07/img-20210728-wa0016-1627476057.jpg";
          if (name.matches(".*\\b(soft drinks?|cool drinks?|cold drinks?|coke|cola|soda|sprite|pepsi|fanta)\\b.*"))
              return "https://images.unsplash.com/flagged/photo-1567861248188-7f920f024c8c?auto=format&fit=crop&w=900&q=80";
          if (name.contains("egg") && name.contains("biryani"))

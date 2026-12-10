@@ -13,6 +13,33 @@ export const dishPhotoFor = (dishName: string, declaredType?: string | null): st
   const nonVeg = resolveFoodType(dishName, declaredType) === 'NON_VEG';
 
   // Match the primary ingredient before broad dish families such as biryani.
+  if (/\bwater bottle\b/.test(name)) {
+    return 'https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=900&q=80';
+  }
+  if (/\bcurd rice\b/.test(name)) {
+    return 'https://shribhojnam.com/assets/images/chef/curd-rice.jpg';
+  }
+  if (/\bkaju curry\b/.test(name)) {
+    return 'https://tailyam.com/cdn/shop/articles/Kaju_Curry.png?v=1745148537';
+  }
+  if (/\bcrispy baby corn\b/.test(name)) {
+    return 'https://cdn.craftmymeals.com/recipes/chilli-baby-corn.webp';
+  }
+  if (/\bveg manchurian balls?\b/.test(name)) {
+    return 'https://www.indianhealthyrecipe.com/wp-content/uploads/2024/01/sEme9gIbJH6e5-UnyX4ZHxFrhdn9Ew01XyF9OICPjGw.webp';
+  }
+  if (/^baby corn$/.test(name)) {
+    return 'https://3.bp.blogspot.com/-MKohNM--c_w/W18tPEYPRjI/AAAAAAAAAOc/v6r7iV-vJF0MU48VcO4lKEuO25N3a6mbACLcBGAs/s1600/IMG_6634.jpeg';
+  }
+  if (/^mushroom$/.test(name)) {
+    return 'https://revisfoodography.com/wp-content/uploads/2017/02/mushroom-65-main-500x500.jpg';
+  }
+  if (/\bhoney chilli potato\b/.test(name)) {
+    return 'https://b.zmtcdn.com/data/pictures/chains/5/21435255/59ab6c4bd2584cf7942a118423137dd3.png';
+  }
+  if (/^gobi$/.test(name)) {
+    return 'https://www.boldsky.com/img/1200x60x675/2021/07/img-20210728-wa0016-1627476057.jpg';
+  }
   if (/soft\s*drinks?|cool\s*drinks?|cold\s*drinks?|coke|cola|soda|sprite|pepsi|fanta/.test(name)) {
     return 'https://images.unsplash.com/flagged/photo-1567861248188-7f920f024c8c?auto=format&fit=crop&w=900&q=80';
   }
