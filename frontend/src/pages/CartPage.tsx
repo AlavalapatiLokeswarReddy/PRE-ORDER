@@ -25,19 +25,11 @@ import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { dishPhotoFor, needsFoodPhotoCorrection, resolveFoodType } from '../utils/menuPhotos';
 
 const localDateTimeValue = (date: Date) => {
   const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
   return localDate.toISOString().slice(0, 16);
-};
-
-const dishPhotoFor = (dishName: string) => {
-  const name = dishName.toLowerCase();
-  if (/biryani|pulao|fried rice|rice/.test(name)) return 'https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=400&q=80';
-  if (/paneer|curry|masala|gravy|butter chicken|chicken|mutton|egg|dal|korma/.test(name)) return 'https://images.unsplash.com/photo-1701579231378-3726490a407b?auto=format&fit=crop&w=400&q=80';
-  if (/dosa|idli|vada|uttapam|upma|pongal|poori|paratha|chapati|roti/.test(name)) return 'https://images.unsplash.com/photo-1743517894265-c86ab035adef?auto=format&fit=crop&w=400&q=80';
-  if (/samosa|pakora|pakoda|snack|starter|cutlet|bajji|bonda|fries|fry/.test(name)) return 'https://images.unsplash.com/photo-1767469576715-a4eb8bcfa204?auto=format&fit=crop&w=400&q=80';
-  return 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80';
 };
 
 export const CartPage: React.FC = () => {
@@ -126,7 +118,7 @@ export const CartPage: React.FC = () => {
                   {cart.map(({ item, quantity }) => (
                     <Box key={item.id} sx={{ display: 'grid', gridTemplateColumns: { xs: '52px minmax(0,1fr)', sm: '68px minmax(0,1fr) auto' }, gap: 1.5, alignItems: 'center', p: 1.5, borderRadius: 3, bgcolor: '#fffaf5', border: '1px solid #f0e5d9' }}>
                       <Box sx={{ width: { xs: 52, sm: 68 }, height: { xs: 52, sm: 68 }, display: 'grid', placeItems: 'center', overflow: 'hidden', borderRadius: 2.5, bgcolor: '#f3e6d8', color: '#8a3f19' }}>
-                        <Box component="img" src={item.imageUrl || dishPhotoFor(item.name)} alt={item.name} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event: React.SyntheticEvent<HTMLImageElement>) => { event.currentTarget.style.display = 'none'; }} />
+                        <Box component="img" src={item.imageUrl && !needsFoodPhotoCorrection(item.imageUrl, item.name, resolveFoodType(item.name, item.foodType)) ? item.imageUrl : dishPhotoFor(item.name, item.foodType)} alt={item.name} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(event: React.SyntheticEvent<HTMLImageElement>) => { event.currentTarget.style.display = 'none'; }} />
                       </Box>
                       <Box sx={{ minWidth: 0 }}>
                         <Typography sx={{ fontWeight: 800, color: '#302821' }}>{item.name}</Typography>

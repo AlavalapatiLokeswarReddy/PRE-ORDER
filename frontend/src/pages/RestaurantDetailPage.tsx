@@ -31,25 +31,7 @@ import { MenuCategory, MenuItem, Restaurant } from '../types';
 import { menuCategoryApi, menuItemApi, restaurantApi } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-
-const dishPhotoFor = (dishName: string): string | null => {
-  const name = dishName.toLowerCase();
-  if (/biryani|pulao|fried rice|rice/.test(name)) {
-    return 'https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=900&q=80';
-  }
-  if (/paneer|curry|masala|gravy|butter chicken|chicken|mutton|egg|dal|korma/.test(name)) {
-    return 'https://images.unsplash.com/photo-1701579231378-3726490a407b?auto=format&fit=crop&w=900&q=80';
-  }
-  if (/dosa|idli|vada|uttapam|upma|pongal|poori|paratha|chapati|roti/.test(name)) {
-    return 'https://images.unsplash.com/photo-1743517894265-c86ab035adef?auto=format&fit=crop&w=900&q=80';
-  }
-  if (/samosa|pakora|pakoda|snack|starter|cutlet|bajji|bonda|fries|fry/.test(name)) {
-    return 'https://images.unsplash.com/photo-1767469576715-a4eb8bcfa204?auto=format&fit=crop&w=900&q=80';
-  }
-  // Keep every menu card visual even when its name is unfamiliar. This is a
-  // general plated-food fallback; a menu item's own imageUrl always wins.
-  return 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80';
-};
+import { dishPhotoFor, needsFoodPhotoCorrection, resolveFoodType } from '../utils/menuPhotos';
 
 export const RestaurantDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -61,6 +43,7 @@ export const RestaurantDetailPage: React.FC = () => {
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [itemsByCategory, setItemsByCategory] = useState<{ [catId: string]: MenuItem[] }>({});
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [foodFilter, setFoodFilter] = useState<'ALL' | 'VEG' | 'NON_VEG'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -113,13 +96,15 @@ export const RestaurantDetailPage: React.FC = () => {
       ? allItems
       : itemsByCategory[selectedCategory] || [];
 
-  const displayedItems = searchQuery.trim()
+  const matchingItems = searchQuery.trim()
     ? allItems.filter(
         (i) =>
           i.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
           (i.description && i.description.toLowerCase().includes(searchQuery.toLowerCase()))
       )
     : baseItems;
+  const getFoodType = (item: MenuItem): 'VEG' | 'NON_VEG' => resolveFoodType(item.name, item.foodType);
+  const displayedItems = matchingItems.filter((item) => foodFilter === 'ALL' || getFoodType(item) === foodFilter);
 
   if (loading) {
     return (
@@ -248,6 +233,17 @@ export const RestaurantDetailPage: React.FC = () => {
           </Box>
         )}
 
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 2.5 }} aria-label="Filter menu by food type">
+          <Typography variant="body2" sx={{ color: '#746b63', fontWeight: 750, mr: .25 }}>Food preference</Typography>
+          {([
+            ['ALL', 'All dishes'], ['VEG', 'Vegetarian'], ['NON_VEG', 'Non-vegetarian'],
+          ] as const).map(([value, label]) => (
+            <Chip key={value} label={label} clickable onClick={() => setFoodFilter(value)}
+              color={foodFilter === value ? 'primary' : 'default'}
+              sx={{ fontWeight: 750, borderRadius: 99, ...(foodFilter !== value ? { bgcolor: '#fff', border: '1px solid #eee4d8' } : {}) }} />
+          ))}
+        </Box>
+
         {searchQuery && (
           <Box sx={{ mb: 2.5 }}>
             <Typography variant="body2" color="text.secondary">
@@ -268,7 +264,10 @@ export const RestaurantDetailPage: React.FC = () => {
           <Grid container spacing={2}>
             {displayedItems.map((item) => {
               const qty = getItemQuantity(item.id);
-              const photoUrl = item.imageUrl || dishPhotoFor(item.name);
+              const foodType = getFoodType(item);
+              const photoUrl = item.imageUrl && !needsFoodPhotoCorrection(item.imageUrl, item.name, foodType)
+                ? item.imageUrl
+                : dishPhotoFor(item.name, foodType);
               return (
                 <Grid key={item.id} size={{ xs: 12, sm: 6, md: 4 }}>
                   <Card
@@ -293,6 +292,7 @@ export const RestaurantDetailPage: React.FC = () => {
                       <Typography sx={{ position: 'absolute', left: 14, bottom: 12, zIndex: 1, px: 1, py: .35, borderRadius: 99, fontSize: '.63rem', color: '#fff', bgcolor: 'rgba(38,27,19,.58)', fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase' }}>Serving suggestion</Typography>
                     </Box>
                     <CardContent sx={{ flexGrow: 1, p: 2.2, pb: 1.5 }}>
+                      <Chip size="small" label={foodType === 'VEG' ? 'VEG' : 'NON-VEG'} sx={{ mb: .9, height: 23, fontSize: '.65rem', fontWeight: 850, letterSpacing: '.04em', color: foodType === 'VEG' ? '#237a45' : '#b13b32', bgcolor: foodType === 'VEG' ? '#eaf6ed' : '#fff0ec', border: `1px solid ${foodType === 'VEG' ? '#b9ddc3' : '#f1c2b9'}` }} />
                       <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 0.65, lineHeight: 1.3, color: '#302821' }}>
                         {item.name}
                       </Typography>

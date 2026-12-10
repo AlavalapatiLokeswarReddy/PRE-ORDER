@@ -13,6 +13,7 @@ public class MenuItemDTO {
     @NotNull
     private BigDecimal price;
     private String imageUrl;
+    private String foodType;
     private Integer preparationTimeMinutes;
     // getters & setters
     public String getId() { return id; }
@@ -27,6 +28,8 @@ public class MenuItemDTO {
     public void setPrice(BigDecimal price) { this.price = price; }
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public String getFoodType() { return foodType; }
+    public void setFoodType(String foodType) { this.foodType = foodType; }
     public Integer getPreparationTimeMinutes() { return preparationTimeMinutes; }
     public void setPreparationTimeMinutes(Integer preparationTimeMinutes) { this.preparationTimeMinutes = preparationTimeMinutes; }
 }

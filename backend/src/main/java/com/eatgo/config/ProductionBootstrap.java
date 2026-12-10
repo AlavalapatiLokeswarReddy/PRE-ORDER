@@ -71,6 +71,40 @@ public class ProductionBootstrap {
                 new Dish("Chicken Dum Biryani (Regular)", "229", 30),
                 new Dish("Mutton Dum Biryani (Regular)", "299", 35),
                 new Dish("Veg Biryani", "179", 25));
+        addCategory(categories, items, restaurant, "Veg Tandoori",
+                new Dish("Paneer Tikka", "299", 18), new Dish("Veg Sheekh Kebab", "230", 18),
+                new Dish("Mushroom Tikka", "249", 18), new Dish("Mushroom Malai Tikka", "299", 20));
+        addCategory(categories, items, restaurant, "Non-Veg Tandoori",
+                new Dish("Tandoori Chicken Half (2 P)", "249", 25), new Dish("Tandoori Chicken Full (4 P)", "499", 35),
+                new Dish("Tangadi Kebab (3 P)", "299", 25), new Dish("Tangadi Kebab (6 P)", "499", 35),
+                new Dish("Chicken Tikka Boneless Half (5 P)", "299", 20), new Dish("Chicken Tikka Boneless Full (10 P)", "549", 30),
+                new Dish("Chicken Malai Boneless Tikka (5 P)", "299", 20), new Dish("Chicken Malai Boneless Tikka (10 P)", "549", 30),
+                new Dish("Haryali Chicken Boneless Tikka (5 P)", "299", 20), new Dish("Haryali Chicken Boneless Tikka (10 P)", "549", 30),
+                new Dish("Reshmi Boneless Kebab (5 P)", "299", 20), new Dish("Reshmi Boneless Kebab (10 P)", "549", 30),
+                new Dish("Wings Kebab (5 P)", "239", 20), new Dish("Wings Kebab (10 P)", "489", 30),
+                new Dish("Chicken Seekh Kebab Half", "299", 20), new Dish("Chicken Seekh Kebab Full", "549", 30),
+                new Dish("Chicken Achari Boneless Tikka (5 P)", "299", 20), new Dish("Chicken Achari Boneless Tikka (10 P)", "549", 30),
+                new Dish("Lasuni Kebab (5 P)", "220", 20), new Dish("Lasuni Kebab (10 P)", "400", 30),
+                new Dish("Fish Tikka (10 P)", "360", 25), new Dish("Fish Achari Tikka (10 P)", "400", 25),
+                new Dish("Prawns Tikka (15 P)", "450", 25), new Dish("Prawns Achari Tikka (15 P)", "500", 25));
+        addCategory(categories, items, restaurant, "Roti & Naan",
+                new Dish("Tandoori Roti", "20", 8), new Dish("Butter Naan", "39", 8),
+                new Dish("Plain Naan", "29", 8), new Dish("Garlic Naan", "39", 8),
+                new Dish("Butter Garlic Naan", "49", 8), new Dish("Alu Parota", "79", 12),
+                new Dish("Masala Parota", "60", 10), new Dish("Paneer Parota", "89", 12),
+                new Dish("Masala Kulcha", "60", 10), new Dish("Butter Kulcha", "60", 10));
+
+        // Backfill the new food labels and dish photography for menu rows created
+        // by earlier deployments. This runs safely on each bootstrap.
+        for (MenuItem item : items.findAll()) {
+            if (item.getFoodType() == null || item.getFoodType().isBlank()) {
+                item.setFoodType(foodType("", item.getName()));
+            }
+            if (item.getImageUrl() == null || item.getImageUrl().isBlank() || wasPreviousAutoPhoto(item.getImageUrl())) {
+                item.setImageUrl(photoFor(item.getName(), item.getFoodType()));
+            }
+            items.save(item);
+        }
 
         if (chefUsername != null && !chefUsername.isBlank()
                 && chefPassword != null && !chefPassword.isBlank()
@@ -98,14 +132,17 @@ public class ProductionBootstrap {
                     return categories.save(value);
                 });
         for (Dish dish : dishes) {
-            if (items.findByCategory_IdAndNameIgnoreCase(category.getId(), dish.name()).isPresent()) {
-                continue;
-            }
-            MenuItem item = new MenuItem();
+            MenuItem item = items.findByCategory_IdAndNameIgnoreCase(category.getId(), dish.name()).orElseGet(MenuItem::new);
             item.setName(dish.name());
             item.setPrice(new BigDecimal(dish.price()));
             item.setPreparationTimeMinutes(dish.preparationMinutes());
             item.setCategory(category);
+            String type = foodType(name, dish.name());
+            item.setFoodType(type);
+            // Reapply our catalog image so old seeded vegetarian dishes lose the
+            // previous meat-biryani/kebab fallback. Custom admin URLs remain untouched
+            // by the migration loop above unless they match an old built-in URL.
+            item.setImageUrl(photoFor(dish.name(), type));
             items.save(item);
         }
     }
@@ -119,4 +156,78 @@ public class ProductionBootstrap {
     }
 
     private record Dish(String name, String price, int preparationMinutes) { }
+
+    private String foodType(String category, String dish) {
+        String c = category.toLowerCase();
+        String n = dish.toLowerCase();
+        if (c.contains("non-veg") || c.contains("chicken") || c.contains("meat") || c.contains("tandoori") && !c.contains("veg tandoori")) return "NON_VEG";
+        if (n.matches(".*\\b(chicken|mutton|fish|prawns?|egg|tangadi|wings|lasuni|reshmi|haryali|achari)\\b.*")
+                || n.contains("natu kodi")) return "NON_VEG";
+        return "VEG";
+    }
+
+    private String photoFor(String dish, String foodType) {
+        String n = dish.toLowerCase();
+        boolean nonVeg = "NON_VEG".equals(foodType);
+        if (n.matches(".*\\b(soft drinks?|cool drinks?|cold drinks?|coke|cola|soda|sprite|pepsi|fanta)\\b.*"))
+            return "https://images.unsplash.com/flagged/photo-1567861248188-7f920f024c8c?auto=format&fit=crop&w=900&q=80";
+        if (n.contains("egg") && n.contains("biryani"))
+            return "https://upload.wikimedia.org/wikipedia/commons/3/3a/An_Egg_Biryani.jpg";
+        if ((n.contains("prawn") || n.contains("prawns")) && n.contains("biryani"))
+            return "https://upload.wikimedia.org/wikipedia/commons/3/30/Prawn_Biryani%2C_Hyderabad.jpg";
+        if (n.contains("egg"))
+            return "https://images.unsplash.com/photo-1764315197254-94385571df22?auto=format&fit=crop&w=900&q=80";
+        if (n.contains("prawn"))
+            return "https://images.unsplash.com/photo-1569172131007-4954763443d2?auto=format&fit=crop&w=900&q=80";
+        if (n.matches(".*\\b(chapathi|chapati)\\b.*"))
+            return "https://images.unsplash.com/photo-1600935926387-12d9b03066f0?auto=format&fit=crop&w=900&q=80";
+        if ((n.contains("mutton") || n.contains("lamb")) && (n.contains("curry") || n.contains("masala") || n.contains("fry")))
+            return "https://images.unsplash.com/photo-1606843046080-45bf7a23c39f?auto=format&fit=crop&w=900&q=80";
+        if ((n.contains("chicken") || n.contains("natu kodi")) && (n.contains("curry") || n.contains("masala")))
+            return "https://images.unsplash.com/photo-1742599361539-f096753d1100?auto=format&fit=crop&w=900&q=80";
+        if (n.contains("paneer") && (n.contains("curry") || n.contains("masala")))
+            return "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80";
+        if (n.contains("dal"))
+            return "https://images.unsplash.com/photo-1657186618738-9dfbcee196b7?auto=format&fit=crop&w=900&q=80";
+        if (n.contains("soup"))
+            return nonVeg
+                    ? "https://images.unsplash.com/photo-1576874762348-f74e25831a92?auto=format&fit=crop&w=900&q=80"
+                    : "https://images.unsplash.com/photo-1707271914006-627b89038143?auto=format&fit=crop&w=900&q=80";
+        if (n.contains("biryani") || n.contains("pulao") || n.contains("fried rice"))
+            return nonVeg
+                    ? "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=900&q=80"
+                    : "https://images.unsplash.com/photo-1789992252165-28c05878c442?auto=format&fit=crop&w=900&q=80";
+        if (n.matches(".*\\b(naan|roti|kulcha|parota|paratha|chapati|pulka)\\b.*"))
+            return "https://images.unsplash.com/photo-1655979284091-eea0e93405ee?auto=format&fit=crop&w=900&q=80";
+        if (n.contains("fish"))
+            return "https://images.unsplash.com/photo-1556814901-18c866c057da?auto=format&fit=crop&w=900&q=80";
+        if (!nonVeg && (n.contains("paneer") || n.contains("mushroom") || n.contains("tikka") || n.contains("kebab")))
+            return "https://images.unsplash.com/photo-1701579231320-cc2f7acad3cd?auto=format&fit=crop&w=900&q=80";
+        if (nonVeg && (n.contains("chicken") || n.contains("kebab") || n.contains("tangadi") || n.contains("wings")))
+            return "https://images.unsplash.com/photo-1697155406147-7d640cbba0e7?auto=format&fit=crop&w=900&q=80";
+        return nonVeg
+                ? "https://images.unsplash.com/photo-1697155406147-7d640cbba0e7?auto=format&fit=crop&w=900&q=80"
+                : "https://images.unsplash.com/photo-1657186618738-9dfbcee196b7?auto=format&fit=crop&w=900&q=80";
+    }
+
+    private boolean wasPreviousAutoPhoto(String url) {
+        return url.contains("photo-1631515243349-e0cb75fb8d3a")
+                || url.contains("photo-1567861248188-7f920f024c8c")
+                || url.contains("photo-1569172131007-4954763443d2")
+                || url.contains("photo-1576874762348-f74e25831a92")
+                || url.contains("photo-1600935926387-12d9b03066f0")
+                || url.contains("photo-1606843046080-45bf7a23c39f")
+                || url.contains("photo-1655979284091-eea0e93405ee")
+                || url.contains("photo-1657186618738-9dfbcee196b7")
+                || url.contains("photo-1697155406147-7d640cbba0e7")
+                || url.contains("photo-1742599361539-f096753d1100")
+                || url.contains("photo-1631452180519-c014fe946bc7")
+                || url.contains("photo-1701579231320-cc2f7acad3cd")
+                || url.contains("photo-1701579231378-3726490a407b")
+                || url.contains("photo-1705359573325-f2006d5e459f")
+                || url.contains("photo-1707271914006-627b89038143")
+                || url.contains("photo-1764315197254-94385571df22")
+                || url.contains("An_Egg_Biryani")
+                || url.contains("Prawn_Biryani");
+    }
 }

@@ -371,7 +371,7 @@ export const KitchenDashboardPage: React.FC = () => {
                         {order.paymentStatus === 'PAID' && (
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1.5, mb: 0.5 }}>
                             <Chip
-                              label="Payment: PAID ✓"
+                              label="Demo payment ✓"
                               color="success"
                               size="small"
                               sx={{ fontWeight: 700 }}

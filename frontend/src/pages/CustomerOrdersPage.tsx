@@ -18,10 +18,6 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  FormControlLabel,
-  Radio,
-  RadioGroup,
-  FormControl,
   Rating,
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -32,9 +28,6 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LockIcon from '@mui/icons-material/Lock';
-import CreditCardIcon from '@mui/icons-material/CreditCard';
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import PhoneAndroidIcon from '@mui/icons-material/PhoneAndroid';
 import StarIcon from '@mui/icons-material/Star';
 import { Order, OrderStatus } from '../types';
 import { orderApi } from '../services/api';
@@ -59,7 +52,6 @@ export const CustomerOrdersPage: React.FC = () => {
 
   // Payment Dialog state
   const [payingOrder, setPayingOrder] = useState<Order | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'upi' | 'netbanking'>('card');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   // Rating state
@@ -101,7 +93,7 @@ export const CustomerOrdersPage: React.FC = () => {
       await orderApi.payOrder(payingOrder.id);
       setMessage({
         type: 'success',
-        text: `✅ Commitment deposit of ₹${((payingOrder.commitmentAmountCents || 0) / 100).toFixed(0)} paid successfully! Kitchen has been notified.`,
+        text: `Demo payment of ₹${((payingOrder.commitmentAmountCents || 0) / 100).toFixed(0)} confirmed — no money was charged. Kitchen has been notified.`,
       });
       setPayingOrder(null);
       await fetchOrders();
@@ -301,7 +293,7 @@ export const CustomerOrdersPage: React.FC = () => {
                       {isPaid && (
                         <Chip
                           icon={<CheckCircleIcon sx={{ fontSize: '16px !important' }} />}
-                          label="Payment: PAID"
+                          label="DEMO PAYMENT · NO CHARGE"
                           color="success"
                           size="small"
                           sx={{ fontWeight: 700 }}
@@ -341,7 +333,7 @@ export const CustomerOrdersPage: React.FC = () => {
 
                   {order.status === 'CONFIRMED' && (
                     <Alert severity="success" sx={{ my: 2 }}>
-                      ✅ Payment confirmed! The kitchen has been notified and your order is scheduled.
+                      ✅ Demo payment confirmed — no money was charged. The kitchen has been notified and your order is scheduled.
                     </Alert>
                   )}
 
@@ -529,12 +521,12 @@ export const CustomerOrdersPage: React.FC = () => {
         </Box>
       )}
 
-      {/* ─── Payment Gateway Dialog ─────────────────────────────────────── */}
+      {/* ─── Demo Payment Dialog ────────────────────────────────────────── */}
       <Dialog open={!!payingOrder} onClose={() => !isProcessingPayment && setPayingOrder(null)} maxWidth="xs" fullWidth>
         <DialogTitle sx={{ fontWeight: 800, pb: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <PaymentIcon color="primary" />
-            Commitment Payment
+            Demo commitment payment
           </Box>
         </DialogTitle>
         <DialogContent dividers>
@@ -570,55 +562,10 @@ export const CustomerOrdersPage: React.FC = () => {
                 </Typography>
               </Alert>
 
-              {/* Payment method selector */}
-              <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
-                  Select Payment Method
-                </Typography>
-                <FormControl fullWidth>
-                  <RadioGroup
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value as 'card' | 'upi' | 'netbanking')}
-                  >
-                    <Paper variant="outlined" sx={{ mb: 1, borderRadius: 2, px: 1, borderColor: paymentMethod === 'card' ? 'primary.main' : 'divider', borderWidth: paymentMethod === 'card' ? 2 : 1 }}>
-                      <FormControlLabel
-                        value="card"
-                        control={<Radio />}
-                        label={
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <CreditCardIcon fontSize="small" color="action" />
-                            <Typography variant="body2" sx={{ fontWeight: 600 }}>Credit / Debit Card</Typography>
-                          </Box>
-                        }
-                      />
-                    </Paper>
-                    <Paper variant="outlined" sx={{ mb: 1, borderRadius: 2, px: 1, borderColor: paymentMethod === 'upi' ? 'primary.main' : 'divider', borderWidth: paymentMethod === 'upi' ? 2 : 1 }}>
-                      <FormControlLabel
-                        value="upi"
-                        control={<Radio />}
-                        label={
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <PhoneAndroidIcon fontSize="small" color="action" />
-                            <Typography variant="body2" sx={{ fontWeight: 600 }}>UPI (PhonePe / GPay / Paytm)</Typography>
-                          </Box>
-                        }
-                      />
-                    </Paper>
-                    <Paper variant="outlined" sx={{ borderRadius: 2, px: 1, borderColor: paymentMethod === 'netbanking' ? 'primary.main' : 'divider', borderWidth: paymentMethod === 'netbanking' ? 2 : 1 }}>
-                      <FormControlLabel
-                        value="netbanking"
-                        control={<Radio />}
-                        label={
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <AccountBalanceIcon fontSize="small" color="action" />
-                            <Typography variant="body2" sx={{ fontWeight: 600 }}>Net Banking</Typography>
-                          </Box>
-                        }
-                      />
-                    </Paper>
-                  </RadioGroup>
-                </FormControl>
-              </Box>
+              <Alert severity="warning" icon={<LockIcon />} sx={{ borderRadius: 2 }}>
+                <Typography variant="body2" sx={{ fontWeight: 800, mb: .4 }}>Demo payment · no real charge</Typography>
+                <Typography variant="body2">This confirms the order for demonstration only. No card, UPI, or bank details are collected, and no money is transferred.</Typography>
+              </Alert>
             </Box>
           )}
         </DialogContent>
@@ -639,7 +586,7 @@ export const CustomerOrdersPage: React.FC = () => {
               textTransform: 'none',
             }}
           >
-            {isProcessingPayment ? 'Processing...' : `Pay ₹${((payingOrder?.commitmentAmountCents || 0) / 100).toFixed(0)} Now`}
+            {isProcessingPayment ? 'Confirming demo...' : `Confirm demo payment · ₹${((payingOrder?.commitmentAmountCents || 0) / 100).toFixed(0)}`}
           </Button>
           <Button
             variant="text"

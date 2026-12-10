@@ -56,6 +56,7 @@ public class MenuItemService {
         existing.setDescription(dto.getDescription());
         existing.setPrice(dto.getPrice());
         existing.setImageUrl(dto.getImageUrl());
+        existing.setFoodType(dto.getFoodType());
         existing.setPreparationTimeMinutes(dto.getPreparationTimeMinutes());
         MenuItem saved = menuItemRepository.save(existing);
         return menuItemMapper.toDto(saved);

@@ -245,6 +245,38 @@ public class DataInitializer {
                 item(itemRepository, breadsAndDrinks, "Parota (2)", new BigDecimal("60"), 5);
                 item(itemRepository, breadsAndDrinks, "Water Bottle", new BigDecimal("20"), 2);
                 item(itemRepository, breadsAndDrinks, "Soft Drinks", new BigDecimal("30"), 2);
+
+                MenuCategory vegTandoori = cat(categoryRepository, r, "Veg Tandoori");
+                item(itemRepository, vegTandoori, "Paneer Tikka", new BigDecimal("299"), 18);
+                item(itemRepository, vegTandoori, "Veg Sheekh Kebab", new BigDecimal("230"), 18);
+                item(itemRepository, vegTandoori, "Mushroom Tikka", new BigDecimal("249"), 18);
+                item(itemRepository, vegTandoori, "Mushroom Malai Tikka", new BigDecimal("299"), 20);
+
+                MenuCategory nonVegTandoori = cat(categoryRepository, r, "Non-Veg Tandoori");
+                String[][] tandoori = {
+                        {"Tandoori Chicken Half (2 P)", "249", "25"}, {"Tandoori Chicken Full (4 P)", "499", "35"},
+                        {"Tangadi Kebab (3 P)", "299", "25"}, {"Tangadi Kebab (6 P)", "499", "35"},
+                        {"Chicken Tikka Boneless Half (5 P)", "299", "20"}, {"Chicken Tikka Boneless Full (10 P)", "549", "30"},
+                        {"Chicken Malai Boneless Tikka (5 P)", "299", "20"}, {"Chicken Malai Boneless Tikka (10 P)", "549", "30"},
+                        {"Haryali Chicken Boneless Tikka (5 P)", "299", "20"}, {"Haryali Chicken Boneless Tikka (10 P)", "549", "30"},
+                        {"Reshmi Boneless Kebab (5 P)", "299", "20"}, {"Reshmi Boneless Kebab (10 P)", "549", "30"},
+                        {"Wings Kebab (5 P)", "239", "20"}, {"Wings Kebab (10 P)", "489", "30"},
+                        {"Chicken Seekh Kebab Half", "299", "20"}, {"Chicken Seekh Kebab Full", "549", "30"},
+                        {"Chicken Achari Boneless Tikka (5 P)", "299", "20"}, {"Chicken Achari Boneless Tikka (10 P)", "549", "30"},
+                        {"Lasuni Kebab (5 P)", "220", "20"}, {"Lasuni Kebab (10 P)", "400", "30"},
+                        {"Fish Tikka (10 P)", "360", "25"}, {"Fish Achari Tikka (10 P)", "400", "25"},
+                        {"Prawns Tikka (15 P)", "450", "25"}, {"Prawns Achari Tikka (15 P)", "500", "25"}
+                };
+                for (String[] dish : tandoori) item(itemRepository, nonVegTandoori, dish[0], new BigDecimal(dish[1]), Integer.valueOf(dish[2]));
+
+                MenuCategory rotis = cat(categoryRepository, r, "Roti & Naan");
+                String[][] breads = {
+                        {"Tandoori Roti", "20", "8"}, {"Butter Naan", "39", "8"}, {"Plain Naan", "29", "8"},
+                        {"Garlic Naan", "39", "8"}, {"Butter Garlic Naan", "49", "8"}, {"Alu Parota", "79", "12"},
+                        {"Masala Parota", "60", "10"}, {"Paneer Parota", "89", "12"}, {"Masala Kulcha", "60", "10"},
+                        {"Butter Kulcha", "60", "10"}
+                };
+                for (String[] dish : breads) item(itemRepository, rotis, dish[0], new BigDecimal(dish[1]), Integer.valueOf(dish[2]));
             }
         };
     }
@@ -265,6 +297,58 @@ public class DataInitializer {
         i.setPrice(price);
         i.setPreparationTimeMinutes(prepMin);
         i.setCategory(cat);
+        String lowerCategory = cat.getName().toLowerCase();
+        String lowerName = name.toLowerCase();
+        boolean nonVeg = lowerCategory.contains("non-veg") || lowerCategory.contains("chicken soups")
+                || lowerCategory.contains("rayalaseema") || lowerCategory.contains("pulao")
+                || lowerName.matches(".*\\b(chicken|mutton|fish|prawns?|egg|tangadi|wings|lasuni|reshmi|haryali|achari)\\b.*")
+                || lowerName.contains("natu kodi");
+        String foodType = nonVeg ? "NON_VEG" : "VEG";
+        i.setFoodType(foodType);
+        i.setImageUrl(photoFor(lowerName, foodType));
         repo.save(i);
+    }
+
+    private String photoFor(String name, String foodType) {
+        boolean nonVeg = "NON_VEG".equals(foodType);
+         if (name.matches(".*\\b(soft drinks?|cool drinks?|cold drinks?|coke|cola|soda|sprite|pepsi|fanta)\\b.*"))
+             return "https://images.unsplash.com/flagged/photo-1567861248188-7f920f024c8c?auto=format&fit=crop&w=900&q=80";
+         if (name.contains("egg") && name.contains("biryani"))
+             return "https://upload.wikimedia.org/wikipedia/commons/3/3a/An_Egg_Biryani.jpg";
+         if ((name.contains("prawn") || name.contains("prawns")) && name.contains("biryani"))
+             return "https://upload.wikimedia.org/wikipedia/commons/3/30/Prawn_Biryani%2C_Hyderabad.jpg";
+         if (name.contains("egg"))
+             return "https://images.unsplash.com/photo-1764315197254-94385571df22?auto=format&fit=crop&w=900&q=80";
+         if (name.contains("prawn"))
+             return "https://images.unsplash.com/photo-1569172131007-4954763443d2?auto=format&fit=crop&w=900&q=80";
+         if (name.matches(".*\\b(chapathi|chapati)\\b.*"))
+             return "https://images.unsplash.com/photo-1600935926387-12d9b03066f0?auto=format&fit=crop&w=900&q=80";
+         if ((name.contains("mutton") || name.contains("lamb")) && (name.contains("curry") || name.contains("masala") || name.contains("fry")))
+             return "https://images.unsplash.com/photo-1606843046080-45bf7a23c39f?auto=format&fit=crop&w=900&q=80";
+         if ((name.contains("chicken") || name.contains("natu kodi")) && (name.contains("curry") || name.contains("masala")))
+             return "https://images.unsplash.com/photo-1742599361539-f096753d1100?auto=format&fit=crop&w=900&q=80";
+         if (name.contains("paneer") && (name.contains("curry") || name.contains("masala")))
+             return "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80";
+         if (name.contains("dal"))
+             return "https://images.unsplash.com/photo-1657186618738-9dfbcee196b7?auto=format&fit=crop&w=900&q=80";
+        if (name.contains("soup"))
+            return nonVeg
+                    ? "https://images.unsplash.com/photo-1576874762348-f74e25831a92?auto=format&fit=crop&w=900&q=80"
+                    : "https://images.unsplash.com/photo-1707271914006-627b89038143?auto=format&fit=crop&w=900&q=80";
+        if (name.contains("biryani") || name.contains("pulao") || name.contains("fried rice"))
+            return nonVeg
+                    ? "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=900&q=80"
+                    : "https://images.unsplash.com/photo-1789992252165-28c05878c442?auto=format&fit=crop&w=900&q=80";
+        if (name.matches(".*\\b(naan|roti|kulcha|parota|paratha|chapati|pulka)\\b.*"))
+            return "https://images.unsplash.com/photo-1655979284091-eea0e93405ee?auto=format&fit=crop&w=900&q=80";
+        if (name.contains("fish"))
+            return "https://images.unsplash.com/photo-1556814901-18c866c057da?auto=format&fit=crop&w=900&q=80";
+        if (!nonVeg && (name.contains("paneer") || name.contains("mushroom") || name.contains("tikka") || name.contains("kebab")))
+            return "https://images.unsplash.com/photo-1701579231320-cc2f7acad3cd?auto=format&fit=crop&w=900&q=80";
+        if (nonVeg && (name.contains("chicken") || name.contains("kebab") || name.contains("tangadi") || name.contains("wings")))
+            return "https://images.unsplash.com/photo-1697155406147-7d640cbba0e7?auto=format&fit=crop&w=900&q=80";
+        return nonVeg
+                ? "https://images.unsplash.com/photo-1697155406147-7d640cbba0e7?auto=format&fit=crop&w=900&q=80"
+                : "https://images.unsplash.com/photo-1657186618738-9dfbcee196b7?auto=format&fit=crop&w=900&q=80";
     }
 }

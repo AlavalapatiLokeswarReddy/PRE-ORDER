@@ -263,7 +263,7 @@ export const StaffOrderDetailPage: React.FC = () => {
                 {order.paymentStatus === 'PAID' && (
                   <Chip
                     icon={<PaymentIcon sx={{ fontSize: '15px !important' }} />}
-                    label="PAID"
+                    label="DEMO PAID"
                     color="success"
                     size="small"
                     sx={{ fontWeight: 800 }}

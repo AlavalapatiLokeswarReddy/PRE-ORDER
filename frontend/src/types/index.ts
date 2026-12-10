@@ -56,6 +56,7 @@ export interface MenuItem {
   description?: string;
   price: number;
   imageUrl?: string;
+  foodType?: 'VEG' | 'NON_VEG';
   preparationTimeMinutes?: number;
 }
 

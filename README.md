@@ -50,7 +50,9 @@ The dev database is in memory, so demo users and new sign-ups are cleared when t
 
 Student and kitchen sign-in use the account **username** and password. Student sign-up asks only for a username and password. Newly registered students are signed in directly from the registration response.
 
-The menu uses real food photos for matching dish types and a general food photo for other dishes. The stock photos are served from Unsplash, so they require an internet connection; existing restaurant-provided `imageUrl` values take priority.
+The menu includes vegetarian/non-vegetarian labels and filters. The photographed menu items added from the restaurant menu are seeded with matching food-category serving suggestions from Unsplash. These are illustrative stock photos, not photos taken at the restaurant; they require an internet connection. Restaurant-provided `imageUrl` values take priority.
+
+**Image credits:** Egg biryani: Thamizhpparithi Maari, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:An_Egg_Biryani.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Prawn biryani: Abhinaba Basu, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Prawn_Biryani,_Hyderabad.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Other catalog photos are from Unsplash and are illustrative serving suggestions.
 
 ## Production Deployment
 
@@ -62,7 +64,7 @@ After Render reports the API healthy, copy its `onrender.com` origin into the Ve
 
 The bootstrap kitchen username defaults to `chef`; set its password as a Render secret during deployment. Students create accounts with username and password. The production profile does not create a public demo student or admin account.
 
-**Payment limitation:** The demo payment adapter always succeeds only in `dev` and `test`. In the `prod` profile payment attempts are rejected until a real payment gateway adapter and credentials are added. The current project is suitable for UI/API preview deployment, but should not be used to collect customer payments or process live orders yet. Notifications currently log to the server console and also need a real delivery provider for production.
+**Payment mode:** Payments are demo-only in every profile. Confirming the commitment marks the demo order as paid so order tracking can be tested, but no payment provider is contacted and no money is charged or transferred. The interface labels this clearly and does not ask users for card, UPI, or bank details. Configure a real payment gateway and its verified webhooks before accepting live payments. Notifications currently log to the server console and also need a real delivery provider for production.
 
 ### 3. Run Tests & Build
 ```powershell
