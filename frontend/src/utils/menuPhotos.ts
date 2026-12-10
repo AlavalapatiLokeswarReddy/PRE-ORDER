@@ -34,7 +34,7 @@ export const dishPhotoFor = (dishName: string, declaredType?: string | null): st
   if (/\b(chapathi|chapati)\b/.test(name)) {
     return 'https://images.unsplash.com/photo-1600935926387-12d9b03066f0?auto=format&fit=crop&w=900&q=80';
   }
-  if (/mutton|lamb/.test(name) && /curry|masala|fry/.test(name)) {
+  if (/mutton|lamb/.test(name)) {
     return 'https://images.unsplash.com/photo-1606843046080-45bf7a23c39f?auto=format&fit=crop&w=900&q=80';
   }
   if (/chicken|natu kodi/.test(name) && /curry|masala/.test(name)) {

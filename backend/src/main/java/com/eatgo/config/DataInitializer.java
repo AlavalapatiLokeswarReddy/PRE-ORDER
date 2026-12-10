@@ -325,7 +325,7 @@ public class DataInitializer {
              return "https://images.unsplash.com/photo-1569172131007-4954763443d2?auto=format&fit=crop&w=900&q=80";
          if (name.matches(".*\\b(chapathi|chapati)\\b.*"))
              return "https://images.unsplash.com/photo-1600935926387-12d9b03066f0?auto=format&fit=crop&w=900&q=80";
-         if ((name.contains("mutton") || name.contains("lamb")) && (name.contains("curry") || name.contains("masala") || name.contains("fry")))
+         if (name.contains("mutton") || name.contains("lamb"))
              return "https://images.unsplash.com/photo-1606843046080-45bf7a23c39f?auto=format&fit=crop&w=900&q=80";
          if ((name.contains("chicken") || name.contains("natu kodi")) && (name.contains("curry") || name.contains("masala")))
              return "https://images.unsplash.com/photo-1742599361539-f096753d1100?auto=format&fit=crop&w=900&q=80";
