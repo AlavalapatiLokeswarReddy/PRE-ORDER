@@ -22,6 +22,9 @@ export const dishPhotoFor = (dishName: string, declaredType?: string | null): st
   if (/prawns?/.test(name) && /biryani/.test(name)) {
     return 'https://upload.wikimedia.org/wikipedia/commons/3/30/Prawn_Biryani%2C_Hyderabad.jpg';
   }
+  if (/mutton|lamb/.test(name) && /biryani/.test(name)) {
+    return 'https://upload.wikimedia.org/wikipedia/commons/e/e8/MUTTON_BIRYANI.jpg';
+  }
   if (/egg/.test(name)) {
     return 'https://images.unsplash.com/photo-1764315197254-94385571df22?auto=format&fit=crop&w=900&q=80';
   }
@@ -69,6 +72,6 @@ export const dishPhotoFor = (dishName: string, declaredType?: string | null): st
 export const needsFoodPhotoCorrection = (imageUrl: string | undefined, name: string, foodType?: string | null): boolean => {
   if (!imageUrl) return false;
   const knownCatalogPhoto = /photo-(1567861248188-7f920f024c8c|1569172131007-4954763443d2|1576874762348-f74e25831a92|1600935926387-12d9b03066f0|1606843046080-45bf7a23c39f|1631452180519-c014fe946bc7|1631515243349-e0cb75fb8d3a|1655979284091-eea0e93405ee|1657186618738-9dfbcee196b7|1697155406147-7d640cbba0e7|1701579231320-cc2f7acad3cd|1701579231378-3726490a407b|1705359573325-f2006d5e459f|1707271914006-627b89038143|1742599361539-f096753d1100|1764315197254-94385571df22)/.test(imageUrl)
-    || /An_Egg_Biryani|Prawn_Biryani/.test(imageUrl);
+    || /An_Egg_Biryani|Prawn_Biryani|MUTTON_BIRYANI/.test(imageUrl);
   return knownCatalogPhoto && imageUrl !== dishPhotoFor(name, foodType);
 };

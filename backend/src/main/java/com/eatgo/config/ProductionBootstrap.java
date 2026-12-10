@@ -175,6 +175,8 @@ public class ProductionBootstrap {
             return "https://upload.wikimedia.org/wikipedia/commons/3/3a/An_Egg_Biryani.jpg";
         if ((n.contains("prawn") || n.contains("prawns")) && n.contains("biryani"))
             return "https://upload.wikimedia.org/wikipedia/commons/3/30/Prawn_Biryani%2C_Hyderabad.jpg";
+        if ((n.contains("mutton") || n.contains("lamb")) && n.contains("biryani"))
+            return "https://upload.wikimedia.org/wikipedia/commons/e/e8/MUTTON_BIRYANI.jpg";
         if (n.contains("egg"))
             return "https://images.unsplash.com/photo-1764315197254-94385571df22?auto=format&fit=crop&w=900&q=80";
         if (n.contains("prawn"))
@@ -228,6 +230,7 @@ public class ProductionBootstrap {
                 || url.contains("photo-1707271914006-627b89038143")
                 || url.contains("photo-1764315197254-94385571df22")
                 || url.contains("An_Egg_Biryani")
-                || url.contains("Prawn_Biryani");
+                || url.contains("Prawn_Biryani")
+                || url.contains("MUTTON_BIRYANI");
     }
 }

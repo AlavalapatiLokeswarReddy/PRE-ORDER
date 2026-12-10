@@ -52,7 +52,7 @@ Student and kitchen sign-in use the account **username** and password. Student s
 
 The menu includes vegetarian/non-vegetarian labels and filters. The photographed menu items added from the restaurant menu are seeded with matching food-category serving suggestions from Unsplash. These are illustrative stock photos, not photos taken at the restaurant; they require an internet connection. Restaurant-provided `imageUrl` values take priority.
 
-**Image credits:** Egg biryani: Thamizhpparithi Maari, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:An_Egg_Biryani.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Prawn biryani: Abhinaba Basu, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Prawn_Biryani,_Hyderabad.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Other catalog photos are from Unsplash and are illustrative serving suggestions.
+**Image credits:** Egg biryani: Thamizhpparithi Maari, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:An_Egg_Biryani.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Prawn biryani: Abhinaba Basu, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Prawn_Biryani,_Hyderabad.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Mutton biryani: YashodhanDixit, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:MUTTON_BIRYANI.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Other catalog photos are from Unsplash and are illustrative serving suggestions.
 
 ## Production Deployment
 

@@ -317,6 +317,8 @@ public class DataInitializer {
              return "https://upload.wikimedia.org/wikipedia/commons/3/3a/An_Egg_Biryani.jpg";
          if ((name.contains("prawn") || name.contains("prawns")) && name.contains("biryani"))
              return "https://upload.wikimedia.org/wikipedia/commons/3/30/Prawn_Biryani%2C_Hyderabad.jpg";
+         if ((name.contains("mutton") || name.contains("lamb")) && name.contains("biryani"))
+             return "https://upload.wikimedia.org/wikipedia/commons/e/e8/MUTTON_BIRYANI.jpg";
          if (name.contains("egg"))
              return "https://images.unsplash.com/photo-1764315197254-94385571df22?auto=format&fit=crop&w=900&q=80";
          if (name.contains("prawn"))
