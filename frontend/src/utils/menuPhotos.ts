@@ -9,11 +9,16 @@ export const resolveFoodType = (name: string, declaredType?: string | null): Men
 
 const curatedPhotoRules: Array<[RegExp, string]> = [
   [/jonna roti/i, 'https://s1.dmcdn.net/v/OipKH1epFqW7Xml5a/x720'],
-  [/paneer parota|paneer paratha/i, 'https://www.prabhatkhabar.com/_next/image?q=75&url=https%3A%2F%2Fwpmedia.prabhatkhabar.com%2Fuploads%2F2025%2F11%2Fpaneer-pyaz-paratha-image.jpg&w=3840'],
+  [/paneer parota|paneer paratha/i, 'https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/paneer_parota.jpg'],
   [/alu parota|aloo paratha/i, 'https://images.deliveryhero.io/image/talabat/MenuItems/Aloo_Paratha639046845015816922.jpg'],
   [/\b(parota|paratha)\b/i, 'https://i0.wp.com/www.chitrasfoodbook.com/wp-content/uploads/2015/02/kerala-parotta.jpg?ssl=1&w=1200'],
+  [/butter garlic naan/i, 'https://cdn.tasteatlas.com/images/dishes/bb78aadeae4e4a1c87b3843d8120aa9a.jpg?mw=1300'],
+  [/garlic naan/i, 'https://cdn.shopify.com/s/files/1/0274/1944/3269/files/Garlic_Naan.jpg?v=1710543086'],
+  [/butter kulcha/i, 'https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_300%2Ch_300%2Cc_fit/FOOD_CATALOG/IMAGES/CMS/2024/7/26/b76bcfef-0a66-4e40-b0bd-d279267cc43a_0b12f688-955f-474b-a5d0-6f8a1b47b112.jpeg'],
+  [/butter naan/i, 'https://jaiindiankitchen.com/media/products/butter-naan-jai-indian-kitchen.jpeg'],
   [/masala kulcha/i, 'https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_300%2Ch_300%2Cc_fit/a216a3b5569f5cc1f70aa52527fc670a'],
   [/butter chicken/i, 'https://www.punjabijunctionva.com/images/menu/butter-chicken.png'],
+  [/chicken kolhapuri/i, 'https://images.slurrp.com/prodslurrp360/lqerqeyrp9.webp'],
   [/kadai chicken/i, 'https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/recipe_pics_v2/medium/kadhai_chicken.jpg'],
   [/chicken afghani/i, 'https://image.cdn.shpy.in/474920/chickenafgani-1771753254879.png?format=webp&width=600'],
   [/chicken maharani/i, 'https://sukhmanifoods.com/cdn/shop/files/ChickenMaharani_600x.jpg?v=1731524419'],
@@ -21,15 +26,27 @@ const curatedPhotoRules: Array<[RegExp, string]> = [
   [/prawns? curry/i, 'https://media-assets.swiggy.com/swiggy/image/upload/f_auto%2Cq_auto%2Cfl_lossy/296b165ff358efd26f866cff64c14f1d'],
   [/mutton masala/i, 'https://media-assets.swiggy.com/swiggy/image/upload/f_auto%2Cq_auto%2Cfl_lossy/4d593a07f302e0aefc88a06fc67f5cd1'],
   [/mutton pulao/i, 'https://img-global.cpcdn.com/recipes/a440986a199ccba2/680x781cq80/mutton-pulao-recipe-main-photo.jpg'],
+  [/egg curry/i, 'https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_400/ruvtejecbffjve1ghkja'],
   [/egg burji|egg bhurji/i, 'https://instamart-media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Ch_960%2Cw_960/InstamartAssets/egg_bhurji.webp'],
   [/kaju biryani/i, 'https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_300%2Ch_300%2Cc_fit/FOOD_CATALOG/IMAGES/CMS/2024/6/28/9b29ea42-0612-429e-a090-d1800040e500_d3f105ea-e51e-49f1-98ef-b6008f7959b1.jpeg'],
   [/mushroom biryani|mushroom biriyani/i, 'https://antera.com.au/assets/images/dishes/mushroom_biryani.jpg'],
-  [/natu kodi.*(biryani|pulao)/i, 'https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=900&q=80'],
+  [/natu kodi.*(biryani|pulao)/i, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Natu_kodi_biryani.jpg/960px-Natu_kodi_biryani.jpg'],
   [/fish.*biryani/i, 'https://recipes.timesofindia.com/thumb/53553726.cms?height=900&width=1200'],
   [/mutton.*biryani/i, 'https://upload.wikimedia.org/wikipedia/commons/e/e8/MUTTON_BIRYANI.jpg'],
-  [/chicken fry piece biryani/i, 'https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=900&q=80'],
+  [/chicken fry piece biryani/i, 'https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto/FOOD_CATALOG/IMAGES/CMS/2025/5/25/d82ca88c-3b63-4397-82f2-2b3be054d68d_cb919127-5a2a-4fe5-abf7-53c3287ea6c8.jpg'],
   [/mushroom malai tikka/i, 'https://www.foodline.sg/PageImage/Caterer/British-Indian-Curry-Hut/84140_large.webp'],
   [/mushroom tikka/i, 'https://images.slurrp.com/prodrich_article/qd4t4lpa2zj.webp?height=675&impolicy=slurrp-20210601&width=1200'],
+  [/chicken sweet corn soup/i, 'https://www.sigdirestaurant.com/images/menu/chinese/Chicken-Sweet-Corn-Soup.jpg'],
+  [/sweet corn soup/i, 'https://image.cdn.shpy.in/301880/Sweet-Corn-soup-1739307175066.jpeg?format=webp'],
+  [/wings kebab/i, 'https://komesetyeri.com.tr/media/k2/items/cache/7e58113966c67085953dd45e2ed189c9_XL.jpg'],
+  [/reshmi boneless kebab/i, 'https://image.cdn.shpy.in/301880/1693999971166_CRK.jpeg?format=webp&width=600'],
+  [/chicken seekh kebab/i, 'https://spicecravings.com/wp-content/uploads/2021/03/Chicken-Seekh-Kebab-3.jpg'],
+  [/fish tikka/i, 'https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/fish_tikka.jpg'],
+  [/prawns tikka/i, 'https://irepo.primecp.com/2022/06/527986/1654660490_101774_Large400_ID-4800748.jpg?v=4800748'],
+  [/fish apollo/i, 'https://ammideccankitchen.wordpress.com/wp-content/uploads/2020/08/20200723_211403-e1598535439439.jpg?w=1024'],
+  [/dragon chicken/i, 'https://i.pinimg.com/originals/b1/2b/20/b12b2098d00cbaff6d5f7c022b133f5d.jpg'],
+  [/honey chilli chicken/i, 'https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_300%2Ch_300%2Ce_grayscale%2Cc_fit/FOOD_CATALOG/IMAGES/CMS/2025/4/8/39255cf6-420c-4de1-b4f8-c64ccb4f37a9_eb12b480-5c8f-4d10-987e-83371f122c9e.jpg'],
+  [/^prawns$/i, 'https://fforflavour.com/wp-content/uploads/2020/01/Prawn-65-1-e1582525729695.jpg'],
   [/veg sheekh kebab/i, 'https://www.sigdirestaurant.com/images/menu/mughlai/Veg-Seekh-Kebab.jpg'],
   [/tangadi kebab/i, 'https://www.tasteatlas.com/images/dishes/0dbe9295a494436e8bdc0b94d9697de1.jpg'],
   [/lasuni kebab/i, 'https://kebabistaan.in/wp-content/uploads/2019/08/Murgh-lasooni-kebab.jpg'],
@@ -46,7 +63,7 @@ const curatedPhotoRules: Array<[RegExp, string]> = [
   [/kadai mushroom/i, 'https://orders.popskitchen.in/storage/2024/09/image-247.png'],
   [/baby corn curry/i, 'https://rumkisgoldenspoon.com/wp-content/uploads/2021/03/Baby-corn-curry-recipe.jpg'],
   [/mushroom curry/i, 'https://image.cdn.shpy.in/360704/mushroommasala-1745308531288.jpeg?format=webp'],
-  [/dal tadka/i, 'https://www.hall12canteen.in/images/dal-tadka.jpg'],
+  [/dal tadka/i, 'https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_300%2Ch_300%2Cc_fit/FOOD_CATALOG/IMAGES/CMS/2025/5/30/d2bd0ec7-10a5-4c2e-b31a-42ca9a511cb4_36db456f-e93d-45fc-afd8-2d69dadef6be.jpg'],
   [/dal fry/i, 'https://media-assets.swiggy.com/swiggy/image/upload/f_auto%2Cq_auto%2Cfl_lossy/frdsfjliwarlyuclbxnk'],
   [/sambar rice/i, 'https://cdn.tarladalal.com/media/sambar%20rice_LkLC91i.webp'],
   [/jeera rice/i, 'https://cdn.shopify.com/s/files/1/0660/8955/0051/files/jeera_9_47e65c5e-20a6-464b-beb5-2497948c9b99_1024x1024.jpg?v=1722686490'],
@@ -146,7 +163,8 @@ export const dishPhotoFor = (dishName: string, declaredType?: string | null): st
 /** Recognize old built-in URLs so stale database/cart snapshots can be corrected. */
 export const needsFoodPhotoCorrection = (imageUrl: string | undefined, name: string, foodType?: string | null): boolean => {
   if (!imageUrl) return false;
-  const knownCatalogPhoto = /photo-(1567861248188-7f920f024c8c|1569172131007-4954763443d2|1576874762348-f74e25831a92|1600935926387-12d9b03066f0|1606843046080-45bf7a23c39f|1631452180519-c014fe946bc7|1631515243349-e0cb75fb8d3a|1655979284091-eea0e93405ee|1657186618738-9dfbcee196b7|1697155406147-7d640cbba0e7|1701579231320-cc2f7acad3cd|1701579231378-3726490a407b|1705359573325-f2006d5e459f|1707271914006-627b89038143|1742599361539-f096753d1100|1764315197254-94385571df22)/.test(imageUrl)
-    || /An_Egg_Biryani|Prawn_Biryani|MUTTON_BIRYANI/.test(imageUrl);
+  const knownCatalogPhoto = /photo-(1556814901-18c866c057da|1567861248188-7f920f024c8c|1569172131007-4954763443d2|1576874762348-f74e25831a92|1600935926387-12d9b03066f0|1603894584373-5ac82b2ae398|1606843046080-45bf7a23c39f|1631452180519-c014fe946bc7|1631515243349-e0cb75fb8d3a|1655979284091-eea0e93405ee|1657186618738-9dfbcee196b7|1697155406147-7d640cbba0e7|1701579231320-cc2f7acad3cd|1701579231378-3726490a407b|1705359573325-f2006d5e459f|1707271914006-627b89038143|1742599361539-f096753d1100|1764315197254-94385571df22)/.test(imageUrl)
+    || /An_Egg_Biryani|Prawn_Biryani|MUTTON_BIRYANI/.test(imageUrl)
+    || /hall12canteen\.in\/images\/dal-tadka\.jpg|prabhatkhabar\.com\/_next\/image|170506be-37da-40e0-97f8-6832fe4e8e6d/.test(imageUrl);
   return knownCatalogPhoto && imageUrl !== dishPhotoFor(name, foodType);
 };
