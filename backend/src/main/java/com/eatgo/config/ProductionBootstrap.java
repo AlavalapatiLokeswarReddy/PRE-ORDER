@@ -233,88 +233,10 @@ public class ProductionBootstrap {
     }
 
     private String photoFor(String dish, String foodType) {
-        String n = dish.toLowerCase();
-        boolean nonVeg = "NON_VEG".equals(foodType);
-        if (n.matches(".*\\bwater bottle\\b.*"))
-            return "https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=900&q=80";
-        if (n.matches(".*\\bcurd rice\\b.*"))
-            return "https://shribhojnam.com/assets/images/chef/curd-rice.jpg";
-        if (n.matches(".*\\bkaju curry\\b.*"))
-            return "https://tailyam.com/cdn/shop/articles/Kaju_Curry.png?v=1745148537";
-        if (n.matches(".*\\bcrispy baby corn\\b.*"))
-            return "https://cdn.craftmymeals.com/recipes/chilli-baby-corn.webp";
-        if (n.matches(".*\\bveg manchurian balls?\\b.*"))
-            return "https://www.indianhealthyrecipe.com/wp-content/uploads/2024/01/sEme9gIbJH6e5-UnyX4ZHxFrhdn9Ew01XyF9OICPjGw.webp";
-        if (n.matches("^baby corn$"))
-            return "https://3.bp.blogspot.com/-MKohNM--c_w/W18tPEYPRjI/AAAAAAAAAOc/v6r7iV-vJF0MU48VcO4lKEuO25N3a6mbACLcBGAs/s1600/IMG_6634.jpeg";
-        if (n.matches("^mushroom$"))
-            return "https://revisfoodography.com/wp-content/uploads/2017/02/mushroom-65-main-500x500.jpg";
-        if (n.matches(".*\\bhoney chilli potato\\b.*"))
-            return "https://b.zmtcdn.com/data/pictures/chains/5/21435255/59ab6c4bd2584cf7942a118423137dd3.png";
-        if (n.matches("^gobi$"))
-            return "https://www.boldsky.com/img/1200x60x675/2021/07/img-20210728-wa0016-1627476057.jpg";
-        if (n.matches(".*\\b(soft drinks?|cool drinks?|cold drinks?|coke|cola|soda|sprite|pepsi|fanta)\\b.*"))
-            return "https://images.unsplash.com/flagged/photo-1567861248188-7f920f024c8c?auto=format&fit=crop&w=900&q=80";
-        if (n.contains("egg") && n.contains("biryani"))
-            return "https://upload.wikimedia.org/wikipedia/commons/3/3a/An_Egg_Biryani.jpg";
-        if ((n.contains("prawn") || n.contains("prawns")) && n.contains("biryani"))
-            return "https://upload.wikimedia.org/wikipedia/commons/3/30/Prawn_Biryani%2C_Hyderabad.jpg";
-        if ((n.contains("mutton") || n.contains("lamb")) && n.contains("biryani"))
-            return "https://upload.wikimedia.org/wikipedia/commons/e/e8/MUTTON_BIRYANI.jpg";
-        if (n.contains("egg"))
-            return "https://images.unsplash.com/photo-1764315197254-94385571df22?auto=format&fit=crop&w=900&q=80";
-        if (n.contains("prawn"))
-            return "https://images.unsplash.com/photo-1569172131007-4954763443d2?auto=format&fit=crop&w=900&q=80";
-        if (n.matches(".*\\b(chapathi|chapati)\\b.*"))
-            return "https://images.unsplash.com/photo-1600935926387-12d9b03066f0?auto=format&fit=crop&w=900&q=80";
-        if (n.contains("mutton") || n.contains("lamb"))
-            return "https://images.unsplash.com/photo-1606843046080-45bf7a23c39f?auto=format&fit=crop&w=900&q=80";
-        if ((n.contains("chicken") || n.contains("natu kodi")) && (n.contains("curry") || n.contains("masala")))
-            return "https://images.unsplash.com/photo-1742599361539-f096753d1100?auto=format&fit=crop&w=900&q=80";
-        if (n.contains("paneer") && (n.contains("curry") || n.contains("masala")))
-            return "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=80";
-        if (n.contains("dal"))
-            return "https://images.unsplash.com/photo-1657186618738-9dfbcee196b7?auto=format&fit=crop&w=900&q=80";
-        if (n.contains("soup"))
-            return nonVeg
-                    ? "https://images.unsplash.com/photo-1576874762348-f74e25831a92?auto=format&fit=crop&w=900&q=80"
-                    : "https://images.unsplash.com/photo-1707271914006-627b89038143?auto=format&fit=crop&w=900&q=80";
-        if (n.contains("biryani") || n.contains("pulao") || n.contains("fried rice"))
-            return nonVeg
-                    ? "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=900&q=80"
-                    : "https://images.unsplash.com/photo-1789992252165-28c05878c442?auto=format&fit=crop&w=900&q=80";
-        if (n.matches(".*\\b(naan|roti|kulcha|parota|paratha|chapati|pulka)\\b.*"))
-            return "https://images.unsplash.com/photo-1655979284091-eea0e93405ee?auto=format&fit=crop&w=900&q=80";
-        if (n.contains("fish"))
-            return "https://images.unsplash.com/photo-1556814901-18c866c057da?auto=format&fit=crop&w=900&q=80";
-        if (!nonVeg && (n.contains("paneer") || n.contains("mushroom") || n.contains("tikka") || n.contains("kebab")))
-            return "https://images.unsplash.com/photo-1701579231320-cc2f7acad3cd?auto=format&fit=crop&w=900&q=80";
-        if (nonVeg && (n.contains("chicken") || n.contains("kebab") || n.contains("tangadi") || n.contains("wings")))
-            return "https://images.unsplash.com/photo-1697155406147-7d640cbba0e7?auto=format&fit=crop&w=900&q=80";
-        return nonVeg
-                ? "https://images.unsplash.com/photo-1697155406147-7d640cbba0e7?auto=format&fit=crop&w=900&q=80"
-                : "https://images.unsplash.com/photo-1657186618738-9dfbcee196b7?auto=format&fit=crop&w=900&q=80";
+        return DishPhotoCatalog.photoFor(dish, foodType);
     }
 
     private boolean wasPreviousAutoPhoto(String url) {
-        return url.contains("photo-1631515243349-e0cb75fb8d3a")
-                || url.contains("photo-1567861248188-7f920f024c8c")
-                || url.contains("photo-1569172131007-4954763443d2")
-                || url.contains("photo-1576874762348-f74e25831a92")
-                || url.contains("photo-1600935926387-12d9b03066f0")
-                || url.contains("photo-1606843046080-45bf7a23c39f")
-                || url.contains("photo-1655979284091-eea0e93405ee")
-                || url.contains("photo-1657186618738-9dfbcee196b7")
-                || url.contains("photo-1697155406147-7d640cbba0e7")
-                || url.contains("photo-1742599361539-f096753d1100")
-                || url.contains("photo-1631452180519-c014fe946bc7")
-                || url.contains("photo-1701579231320-cc2f7acad3cd")
-                || url.contains("photo-1701579231378-3726490a407b")
-                || url.contains("photo-1705359573325-f2006d5e459f")
-                || url.contains("photo-1707271914006-627b89038143")
-                || url.contains("photo-1764315197254-94385571df22")
-                || url.contains("An_Egg_Biryani")
-                || url.contains("Prawn_Biryani")
-                || url.contains("MUTTON_BIRYANI");
+        return DishPhotoCatalog.isAutoPhoto(url);
     }
 }
