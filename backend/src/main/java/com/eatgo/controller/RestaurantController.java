@@ -1,6 +1,7 @@
 package com.eatgo.controller;
 
 import com.eatgo.dto.RestaurantDTO;
+import com.eatgo.dto.RestaurantMenuDTO;
 import com.eatgo.service.RestaurantService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +33,13 @@ public class RestaurantController {
     @GetMapping("/{id}")
     public ResponseEntity<RestaurantDTO> get(@PathVariable UUID id) {
         return restaurantService.getRestaurantById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/menu")
+    public ResponseEntity<RestaurantMenuDTO> getMenu(@PathVariable UUID id) {
+        return restaurantService.getRestaurantMenu(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

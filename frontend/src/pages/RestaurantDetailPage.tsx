@@ -28,7 +28,7 @@ import LocationOnIcon from '@mui/icons-material/LocationOn';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import LunchDiningRoundedIcon from '@mui/icons-material/LunchDiningRounded';
 import { MenuCategory, MenuItem, Restaurant } from '../types';
-import { menuCategoryApi, menuItemApi, restaurantApi } from '../services/api';
+import { restaurantApi } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { dishPhotoFor, needsFoodPhotoCorrection, resolveFoodType } from '../utils/menuPhotos';
@@ -69,16 +69,15 @@ export const RestaurantDetailPage: React.FC = () => {
       setCategories([]);
       setItemsByCategory({});
       try {
-        const rest = await restaurantApi.getById(id);
-        const cats = await menuCategoryApi.getByRestaurant(id);
-        const itemEntries = await Promise.all(
-          cats.map(async (category) => [category.id, await menuItemApi.getByCategory(id, category.id)] as const)
-        );
+        const menu = await restaurantApi.getMenu(id);
         if (cancelled) return;
-        setRestaurant(rest);
+        setRestaurant(menu.restaurant);
         setRestaurantId(id);
-        setCategories(cats);
-        setItemsByCategory(Object.fromEntries(itemEntries));
+        setCategories(menu.categories);
+        setItemsByCategory(menu.items.reduce<{ [catId: string]: MenuItem[] }>((grouped, item) => {
+          (grouped[item.categoryId] ??= []).push(item);
+          return grouped;
+        }, {}));
       } catch {
         if (!cancelled) setError('Could not load restaurant menu. Please try again.');
       } finally {

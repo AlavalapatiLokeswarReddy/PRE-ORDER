@@ -60,6 +60,12 @@ export interface MenuItem {
   preparationTimeMinutes?: number;
 }
 
+export interface RestaurantMenu {
+  restaurant: Restaurant;
+  categories: MenuCategory[];
+  items: MenuItem[];
+}
+
 export interface OrderItem {
   id?: string;
   menuItemId: string;

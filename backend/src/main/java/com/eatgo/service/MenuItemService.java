@@ -34,8 +34,7 @@ public class MenuItemService {
     }
 
     public List<MenuItemDTO> getItemsByCategory(UUID categoryId) {
-        return menuItemRepository.findAll().stream()
-                .filter(i -> i.getCategory() != null && categoryId.equals(i.getCategory().getId()))
+        return menuItemRepository.findByCategory_Id(categoryId).stream()
                 .map(menuItemMapper::toDto)
                 .collect(Collectors.toList());
     }

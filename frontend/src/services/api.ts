@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { AuthResponse, MenuCategory, MenuItem, Order, OrderStatus, Restaurant } from '../types';
+import { AuthResponse, MenuCategory, MenuItem, Order, OrderStatus, Restaurant, RestaurantMenu } from '../types';
 
 const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
 const API_BASE_URL = configuredApiBaseUrl ? configuredApiBaseUrl.replace(/\/+$/, '') : '';
@@ -121,6 +121,10 @@ export const restaurantApi = {
   },
   getById: async (id: string): Promise<Restaurant> => {
     const res = await apiClient.get<Restaurant>(`/api/restaurants/${id}`);
+    return res.data;
+  },
+  getMenu: async (id: string): Promise<RestaurantMenu> => {
+    const res = await apiClient.get<RestaurantMenu>(`/api/restaurants/${id}/menu`);
     return res.data;
   },
   create: async (data: Partial<Restaurant>): Promise<Restaurant> => {
